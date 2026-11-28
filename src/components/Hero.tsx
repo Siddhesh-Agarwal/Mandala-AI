@@ -1,5 +1,4 @@
 import { Download, Palette, Sparkles } from "lucide-react";
-import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
@@ -41,7 +40,7 @@ export function Hero() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <Link to={"/create"}>
+          <a href="/create">
             <Button
               size="xl"
               className="bg-primary-foreground text-primary hover:bg-primary-foreground/75 font-semibold text-xl shadow-glow"
@@ -49,8 +48,8 @@ export function Hero() {
               <Palette className="h-6 w-6 mr-2" />
               Start Creating
             </Button>
-          </Link>
-          <Link to={"/gallery"}>
+          </a>
+          <a href="/gallery">
             <Button
               variant={"default"}
               size="xl"
@@ -59,7 +58,7 @@ export function Hero() {
               <Download className="h-6 w-6 mr-2" />
               View Gallery
             </Button>
-          </Link>
+          </a>
         </div>
 
         {/* Stats */}
