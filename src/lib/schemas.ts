@@ -4,12 +4,12 @@ export const patternSchema = z.enum(["kolam", "rangoli", "mandala"]);
 
 export const generateSchema = z.object({
   pattern: patternSchema,
-  festiveMode: z.enum(["yes", "no"]).default("no"),
+  festiveMode: z.enum(["yes", "no"]),
 });
 
 export const filterSchema = z.object({
-  pattern: z.enum(["kolam", "rangoli", "mandala", "all"]).default("all"),
-  festiveModeOnly: z.enum(["yes", "no"]).default("no"),
+  pattern: z.enum(["kolam", "rangoli", "mandala", "all"]),
+  festiveModeOnly: z.enum(["yes", "no"]),
 });
 
 export const deleteSchema = z.object({ id: z.string() });

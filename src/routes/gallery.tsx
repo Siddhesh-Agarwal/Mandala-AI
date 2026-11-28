@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery } from "@tanstack/react-query";
+import { createFileRoute } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { ImageCard } from "@/components/ImageCard";
@@ -18,28 +19,25 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BASE_URL } from "@/lib/const";
+import { listImages } from "@/server/images.functions";
 import type { GalleryFormValues, Image } from "@/types";
 import { galleryFormSchema } from "@/types";
 
+export const Route = createFileRoute("/gallery")({
+  loader: ({ context }) =>
+    context.queryClient.ensureQueryData({
+      queryKey: ["images", "all", "no"],
+      queryFn: () =>
+        listImages({ data: { pattern: "all", festiveModeOnly: "no" } }),
+    }),
+  component: GalleryPage,
+});
+
 async function fetchImages(values: GalleryFormValues): Promise<Image[]> {
-  const params = new URLSearchParams({
-    pattern: values.pattern,
-    festiveModeOnly: values.festiveModeOnly,
-  });
-  const response = await fetch(`${BASE_URL}/api/images?${params}`, {
-    method: "GET",
-    headers: {
-      "Content-Type": "application/json",
-    },
-  });
-  if (!response.ok) {
-    throw new Error(`Failed to fetch images: ${response.status}`);
-  }
-  return response.json();
+  return listImages({ data: values });
 }
 
-export default function GalleryPage() {
+function GalleryPage() {
   const form = useForm<GalleryFormValues>({
     resolver: zodResolver(galleryFormSchema),
     mode: "onChange",

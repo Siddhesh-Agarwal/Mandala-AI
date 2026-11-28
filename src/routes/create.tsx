@@ -1,9 +1,9 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, Loader, Sparkles } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Link } from "react-router-dom";
 import { ImageCard } from "@/components/ImageCard";
 import { Button } from "@/components/ui/button";
 import {
@@ -29,25 +29,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { BASE_URL } from "@/lib/const";
+import { generateImages } from "@/server/images.functions";
 import { type FormValues, formSchema, type Image } from "@/types";
 
+export const Route = createFileRoute("/create")({ component: CreatePage });
+
 async function generateImage(values: FormValues): Promise<Image[]> {
-  const formdata = new FormData();
-  formdata.append("pattern", values.pattern);
-  formdata.append("festiveMode", values.festiveMode);
-  const response = await fetch(`${BASE_URL}/api/generate`, {
-    method: "POST",
-    body: formdata,
-    redirect: "follow",
-  });
-  if (!response.ok) {
-    throw new Error(`Server error: ${response.status}`);
-  }
-  return response.json();
+  return generateImages({ data: values });
 }
 
-export default function CreatePage() {
+function CreatePage() {
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -63,7 +54,7 @@ export default function CreatePage() {
     },
     onError: (error) => {
       console.error("Generation failed:", error);
-      setImages([]); // Clear any previous images on error
+      setImages([]);
     },
   });
 

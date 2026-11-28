@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { Sparkles } from "lucide-react";
 
 export function Footer() {
@@ -23,20 +24,20 @@ export function Footer() {
             </h4>
             <ul className="space-y-3 font-inter">
               <li>
-                <a
-                  href="/create"
+                <Link
+                  to="/create"
                   className="text-background/80 hover:text-background transition-colors"
                 >
                   Generate
-                </a>
+                </Link>
               </li>
               <li>
-                <a
-                  href="/gallery"
+                <Link
+                  to="/gallery"
                   className="text-background/80 hover:text-background transition-colors"
                 >
                   Gallery
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Eye, Trash2 } from "lucide-react";
 import moment from "moment";
 import { toast } from "sonner";
-import { BASE_URL } from "@/lib/const";
+import { deleteImage } from "@/server/images.functions";
 import type { Image } from "@/types";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
@@ -11,19 +11,8 @@ import { Card, CardFooter, CardHeader } from "./ui/card";
 export function ImageCard({ image }: { image: Image }) {
   const queryClient = useQueryClient();
 
-  const { mutate: deleteImage, isPending } = useMutation({
-    mutationFn: async () => {
-      const response = await fetch(`${BASE_URL}/api/images/${image.id}`, {
-        method: "DELETE",
-        headers: {
-          "Content-Type": "application/json",
-        },
-      });
-      if (!response.ok) {
-        throw new Error(`Failed to delete image: ${response.status}`);
-      }
-      return response.json();
-    },
+  const { mutate: deleteImageMutation, isPending } = useMutation({
+    mutationFn: () => deleteImage({ data: { id: image.id } }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["images"] });
       toast.success("Image deleted successfully");
@@ -76,7 +65,7 @@ export function ImageCard({ image }: { image: Image }) {
             <Button
               size="icon"
               variant="destructive"
-              onClick={() => deleteImage()}
+              onClick={() => deleteImageMutation()}
               disabled={isPending}
             >
               <Trash2 className="h-4 w-4" />
