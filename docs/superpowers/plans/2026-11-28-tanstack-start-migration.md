@@ -178,9 +178,8 @@ export default defineConfig({
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2025-11-28",
   "compatibility_flags": ["nodejs_compat"],
-  "routes": [
-    { "pattern": "mandala.siddhesh.ccc", "custom_domain": true }
-  ],
+  "workers_dev": true,
+  // Optional, once confirmed: "routes": [{ "pattern": "mandala.siddhesh.cc", "custom_domain": true }]
   "r2_buckets": [{ "binding": "R2", "bucket_name": "mandala-ai" }],
   "d1_databases": [
     {
@@ -286,7 +285,7 @@ import { routeTree } from "./routeTree.gen";
 export function getRouter() {
   const queryClient = new QueryClient({
     defaultOptions: {
-      queries: { staleTime: 10000, retry: true },
+      queries: { staleTime: 10000, retry: 1 },
       mutations: { retry: false },
     },
   });
@@ -441,12 +440,12 @@ export const patternSchema = z.enum(["kolam", "rangoli", "mandala"]);
 
 export const generateSchema = z.object({
   pattern: patternSchema,
-  festiveMode: z.enum(["yes", "no"]).default("no"),
+  festiveMode: z.enum(["yes", "no"]),
 });
 
 export const filterSchema = z.object({
-  pattern: z.enum(["kolam", "rangoli", "mandala", "all"]).default("all"),
-  festiveModeOnly: z.enum(["yes", "no"]).default("no"),
+  pattern: z.enum(["kolam", "rangoli", "mandala", "all"]),
+  festiveModeOnly: z.enum(["yes", "no"]),
 });
 
 export const deleteSchema = z.object({ id: z.string() });
@@ -582,7 +581,7 @@ export const deleteImage = createServerFn({ method: "POST" })
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
-const KEY = /^[A-Za-z0-9_-]+$/;
+const KEY = /^(?!.*\.\.)[A-Za-z0-9._-]+$/;
 
 export const Route = createFileRoute("/media/$")({
   server: {
@@ -719,9 +718,15 @@ export const Route = createFileRoute("/gallery")({
       queryKey: ["images", "all", "no"],
       queryFn: () => listImages({ data: { pattern: "all", festiveModeOnly: "no" } }),
     }),
+  errorComponent: ({ error }) => <GalleryError error={error} />,
   component: GalleryPage,
 });
 ```
+
+Add a `GalleryError` component that renders the existing "Failed to load images"
+card. Keep Query retries bounded (`retry: 1` in `router.tsx`); `retry: true`
+retries forever in TanStack Query v5, so a persistent D1 error would leave the
+SSR loader — and the Worker request — hanging instead of settling.
 
 In `fetchImages`, replace the `fetch` with
 `listImages({ data: values })`. Keep the `useQuery` key shape
@@ -806,7 +811,8 @@ Cover: what the app is, single-app architecture, tech stack (TanStack Start,
 Router, Query, Drizzle/D1, R2, Workers AI), local setup
 (`npm install`, `npm run db:migrate:local`, `npm run dev`), `wrangler login`
 for AI generation, deploy (`npm run db:migrate:remote`, `npm run deploy`), and
-the production URL `mandala.siddhesh.ccc`. Remove the old split-service URLs.
+the deployed URL `https://mandala-ai.siddhesh-agarwal.workers.dev` (and the
+pending `mandala.siddhesh.cc` custom domain). Remove the old split-service URLs.
 
 - [ ] **Step 3: Verify the clean build**
 
@@ -831,8 +837,9 @@ git commit -m "chore: remove legacy frontend and backend projects, update README
 
 **Interfaces:**
 - Consumes: the built Worker from Task 4.
-- Produces: a deployed app at `mandala.siddhesh.ccc` (or the workers.dev
-  fallback) with a verified generate → render → delete cycle.
+- Produces: a deployed app at `https://mandala-ai.siddhesh-agarwal.workers.dev`
+  (the `mandala.siddhesh.ccc` custom domain was rejected because the account's
+  only zone is `siddhesh.cc`), with a verified generate → render → delete cycle.
 
 - [ ] **Step 1: Check Wrangler authentication**
 
@@ -849,14 +856,16 @@ no-op on the existing database.
 - [ ] **Step 3: Deploy**
 
 Run: `npm run deploy`
-Expected: success. If it fails because `mandala.siddhesh.ccc` is not in an
-active zone, remove the `routes` entry, redeploy, and record the resulting
-`mandala-ai.<account>.workers.dev` URL in the README.
+Expected: success. If the custom domain is rejected because the zone is not in
+the account, remove the `routes` entry, set `"workers_dev": true`, redeploy,
+and record the resulting `mandala-ai.<account>.workers.dev` URL in the README.
+The actual account zone is `siddhesh.cc`; a `mandala.siddhesh.cc` custom domain
+can be attached once the hostname is confirmed.
 
 - [ ] **Step 4: Verify the deployed pages**
 
 ```bash
-BASE="https://mandala.siddhesh.ccc"
+BASE="https://mandala-ai.siddhesh-agarwal.workers.dev"
 curl -sf "$BASE/" | grep -q "MandalaAI" && echo PROD_HOME_OK
 curl -sf "$BASE/gallery" | grep -q "Pattern Gallery" && echo PROD_GALLERY_OK
 ```

@@ -57,10 +57,19 @@ npm run db:migrate:remote
 npm run deploy
 ```
 
-The Worker is configured for `mandala.siddhesh.ccc` in `wrangler.jsonc`. The
-`siddhesh.ccc` zone must be active in the Cloudflare account; if it is not,
-remove the `routes` entry and deploy to `mandala-ai.<account>.workers.dev`
-instead.
+The Worker is deployed at
+`https://mandala-ai.siddhesh-agarwal.workers.dev` via the `workers_dev` route in
+`wrangler.jsonc`.
+
+The account's active zone is `siddhesh.cc` (not `siddhesh.ccc`). To serve the
+app at a custom domain, add a route for `mandala.siddhesh.cc` once that
+hostname is confirmed:
+
+```jsonc
+"routes": [{ "pattern": "mandala.siddhesh.cc", "custom_domain": true }]
+```
+
+Then redeploy with `npm run deploy`.
 
 `npm run cf-typegen` (also run by `postinstall`) regenerates
 `worker-configuration.d.ts` from `wrangler.jsonc`.

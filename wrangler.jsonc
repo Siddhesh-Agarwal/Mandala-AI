@@ -4,9 +4,7 @@
   "main": "@tanstack/react-start/server-entry",
   "compatibility_date": "2025-11-28",
   "compatibility_flags": ["nodejs_compat"],
-  "routes": [
-    { "pattern": "mandala.siddhesh.ccc", "custom_domain": true }
-  ],
+  "workers_dev": true,
   "r2_buckets": [{ "binding": "R2", "bucket_name": "mandala-ai" }],
   "d1_databases": [
     {

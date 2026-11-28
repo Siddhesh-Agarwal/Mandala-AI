@@ -30,6 +30,18 @@ export const Route = createFileRoute("/gallery")({
       queryFn: () =>
         listImages({ data: { pattern: "all", festiveModeOnly: "no" } }),
     }),
+  errorComponent: ({ error }) => (
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/10 to-accent/10 p-6">
+      <div className="max-w-6xl mx-auto text-center py-20">
+        <div className="text-destructive-foreground bg-destructive/75 border border-destructive py-4 px-6 rounded-lg text-base max-w-md mx-auto">
+          <p className="font-semibold mb-2">Failed to load images</p>
+          <p className="text-sm">
+            {error instanceof Error ? error.message : "Please try again later."}
+          </p>
+        </div>
+      </div>
+    </div>
+  ),
   component: GalleryPage,
 });
 

@@ -54,9 +54,11 @@ place of the HTTP client.
   `AI`. The bucket's legacy public base URL is
   `https://pub-c85aef26888243298d5f48ab9e3a8d8b.r2.dev`, but new images no
   longer use it.
-- **Hosting:** Cloudflare Workers at custom domain `mandala.siddhesh.ccc`.
-  The Pages project is retired. Deploy requires the `siddhesh.ccc` zone to be
-  active in the Cloudflare account.
+- **Hosting:** Cloudflare Workers. The account's only zone is `siddhesh.cc`
+  (not `siddhesh.ccc`), so the first deploy targets
+  `mandala-ai.siddhesh-agarwal.workers.dev` with `workers_dev: true`. A
+  `mandala.siddhesh.cc` custom domain is pending hostname confirmation. The
+  Pages project is retired.
 - **Node:** 24 is available locally; TanStack Start/Vite require modern Node.
 
 ## Approaches considered
@@ -211,7 +213,10 @@ Root `wrangler.jsonc`:
 - `r2_buckets`: binding `R2`, bucket `mandala-ai`
 - `ai`: binding `AI`
 - `observability`: enabled, full head sampling
-- `routes`: `[{ "pattern": "mandala.siddhesh.ccc", "custom_domain": true }]`
+- `workers_dev`: `true` (the deployed URL is
+  `mandala-ai.siddhesh-agarwal.workers.dev`)
+- `routes`: optional, once confirmed:
+  `[{ "pattern": "mandala.siddhesh.cc", "custom_domain": true }]`
 
 Local dev keeps the standard local emulated D1/R2 (no `remote: true`). A
 baseline Drizzle migration is committed so the local D1 has `image_table`; it
@@ -297,11 +302,10 @@ official TanStack Start Cloudflare example's compatible set.
 
 ## Follow-ups and risks
 
-- **Hostname:** the app is served at `mandala.siddhesh.ccc`; deploy requires the
-  `siddhesh.ccc` zone to be active in the Cloudflare account. If Wrangler
-  rejects the domain, fall back to `mandala-ai.<account>.workers.dev` and attach
-  the domain once DNS is available. The old Pages project and backend Worker
-  should be retired after a successful deploy.
+- **Hostname:** the app is deployed at
+  `mandala-ai.siddhesh-agarwal.workers.dev`. The account's active zone is
+  `siddhesh.cc`; attach `mandala.siddhesh.cc` once the hostname is confirmed.
+  The old Pages project and backend Worker should be retired after the cutover.
 - **Legacy image URLs:** rows created before the migration still point at
   `pub-*.r2.dev`; they keep working. New rows store `/media/<key>`.
 - **Workers AI locally:** the AI binding requires Wrangler authentication;

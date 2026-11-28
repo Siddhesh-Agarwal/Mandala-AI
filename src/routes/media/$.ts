@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { env } from "cloudflare:workers";
 
-const KEY = /^[A-Za-z0-9_-]+$/;
+const KEY = /^(?!.*\.\.)[A-Za-z0-9._-]+$/;
 
 export const Route = createFileRoute("/media/$")({
   server: {
