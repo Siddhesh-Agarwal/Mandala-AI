@@ -45,9 +45,7 @@ function isPattern(value: unknown): value is Pattern {
 }
 
 export const Route = createFileRoute("/create")({
-  validateSearch: (
-    search: Record<string, unknown>,
-  ): { pattern?: Pattern } => ({
+  validateSearch: (search: Record<string, unknown>): { pattern?: Pattern } => ({
     pattern: isPattern(search.pattern) ? search.pattern : undefined,
   }),
   component: CreatePage,
@@ -57,16 +55,14 @@ function CreatePage() {
   const { pattern: searchPattern } = Route.useSearch();
   const pattern = searchPattern ?? "kolam";
   const navigate = useNavigate();
-  const [festiveMode, setFestiveMode] =
-    useState<GenerateInput["festiveMode"]>("no");
+  const [festiveMode, setFestiveMode] = useState<GenerateInput["festiveMode"]>("no");
   const [images, setImages] = useState<Image[]>([]);
   const [preview, setPreview] = useState<Image | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Image | null>(null);
   const queryClient = useQueryClient();
 
   const generate = useMutation({
-    mutationFn: () =>
-      generateImages({ data: { pattern, festiveMode } }),
+    mutationFn: () => generateImages({ data: { pattern, festiveMode } }),
     onMutate: () => setImages([]),
     onSuccess: (rows) => setImages(rows),
   });
@@ -105,8 +101,8 @@ function CreatePage() {
             Draw a pattern.
           </h1>
           <p className="mt-3 max-w-xl text-paper/55">
-            Two decisions. Workers AI draws two square patterns and saves both
-            to the gallery.
+            Two decisions. Workers AI draws two square patterns and saves both to the
+            gallery.
           </p>
         </div>
 
@@ -156,10 +152,7 @@ function CreatePage() {
                           value={tradition.value}
                           className="h-auto flex-col gap-2 px-2 py-3"
                         >
-                          <PatternGlyph
-                            pattern={tradition.value}
-                            className="size-9"
-                          />
+                          <PatternGlyph pattern={tradition.value} className="size-9" />
                           <span className="text-xs">{tradition.label}</span>
                         </ToggleGroupItem>
                       ))}
@@ -169,10 +162,7 @@ function CreatePage() {
                   <Field>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex flex-col gap-1.5">
-                        <FieldLabel
-                          htmlFor="festive-mode"
-                          className="text-ink"
-                        >
+                        <FieldLabel htmlFor="festive-mode" className="text-ink">
                           Festive mode
                         </FieldLabel>
                         <FieldDescription className="text-ink/55">
@@ -234,9 +224,9 @@ function CreatePage() {
             <div className="relative mt-5">
               {generate.isPending ? (
                 <div className="grid gap-4 sm:grid-cols-2">
-                  {Array.from({ length: 2 }, (_, index) => (
+                  {["primary", "secondary"].map((key) => (
                     <div
-                      key={index}
+                      key={key}
                       className="overflow-hidden rounded-lg border border-paper/10"
                     >
                       <Skeleton className="aspect-square rounded-none" />

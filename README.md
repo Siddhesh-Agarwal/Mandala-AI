@@ -11,24 +11,25 @@ data layer all deploy together as one Cloudflare Worker.
 - [Drizzle ORM](https://orm.drizzle.team/) on Cloudflare D1
 - Cloudflare R2 for images and Workers AI (`@cf/black-forest-labs/flux-1-schnell`)
 - Vite 8 and Wrangler 4
+- pnpm 12 and [Biome](https://biomejs.dev/) for tooling
 
 ## Local development
 
 ```bash
-npm install
-npm run db:migrate:local
-npm run dev
+pnpm install
+pnpm run db:migrate:local
+pnpm run dev
 ```
 
-`npm run dev` uses local emulated D1 and R2, so the gallery and UI run without a
+`pnpm run dev` uses local emulated D1 and R2, so the gallery and UI run without a
 Cloudflare account. Vite serves on port 3000 (or the next free port).
 
 Image generation calls Workers AI, which is remote even in local dev. To test
 generation locally, authenticate once and enable remote bindings:
 
 ```bash
-npx wrangler login
-CLOUDFLARE_REMOTE_BINDINGS=true npm run dev
+pnpm exec wrangler login
+CLOUDFLARE_REMOTE_BINDINGS=true pnpm run dev
 ```
 
 Without those, the app loads and browses the gallery but generation fails.
@@ -39,9 +40,9 @@ The schema lives in `src/server/db/schema.ts`. Migrations are committed in
 `drizzle/`.
 
 ```bash
-npm run db:generate       # generate a new migration from schema changes
-npm run db:migrate:local  # apply migrations to local D1
-npm run db:migrate:remote # apply migrations to production D1
+pnpm run db:generate       # generate a new migration from schema changes
+pnpm run db:migrate:local  # apply migrations to local D1
+pnpm run db:migrate:remote # apply migrations to production D1
 ```
 
 ## Images
@@ -53,8 +54,8 @@ keep their absolute `*.r2.dev` URLs and still render.
 ## Deploy
 
 ```bash
-npm run db:migrate:remote
-npm run deploy
+pnpm run db:migrate:remote
+pnpm run deploy
 ```
 
 The Worker is deployed at
@@ -69,10 +70,23 @@ hostname is confirmed:
 "routes": [{ "pattern": "mandala.siddhesh.cc", "custom_domain": true }]
 ```
 
-Then redeploy with `npm run deploy`.
+Then redeploy with `pnpm run deploy`.
 
-`npm run cf-typegen` (also run by `postinstall`) regenerates
+`pnpm run cf-typegen` (also run by `postinstall`) regenerates
 `worker-configuration.d.ts` from `wrangler.jsonc`.
+
+## Linting and formatting
+
+Biome handles linting, formatting, and import organization.
+
+```bash
+pnpm run lint      # check the project
+pnpm run lint:fix  # apply safe fixes
+pnpm run format    # format only
+```
+
+Configuration lives in `biome.json`. Generated files, docs, and the hand-authored
+Tailwind stylesheet are excluded.
 
 ## Project layout
 

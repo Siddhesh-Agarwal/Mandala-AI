@@ -1,5 +1,4 @@
 import { Trash2 } from "lucide-react";
-import type { Image } from "@/types";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Spinner } from "@/components/ui/spinner";
+import type { Image } from "@/types";
 
 type DeletePatternDialogProps = {
   image: Image | null;

@@ -5,12 +5,12 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
+import { DotGridMandala } from "@/components/dot-grid-mandala";
 import { DeletePatternDialog } from "@/components/gallery/delete-pattern-dialog";
 import { PatternPreviewDialog } from "@/components/gallery/pattern-preview-dialog";
 import { VirtualizedGallery } from "@/components/gallery/virtualized-gallery";
-import { DotGridMandala } from "@/components/dot-grid-mandala";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -72,12 +72,12 @@ export const Route = createFileRoute("/gallery")({
 });
 
 function GalleryPage() {
-  const [pattern, setPattern] =
-    useState<GalleryFormValues["pattern"]>(DEFAULT_FILTER.pattern);
-  const [festiveModeOnly, setFestiveModeOnly] =
-    useState<GalleryFormValues["festiveModeOnly"]>(
-      DEFAULT_FILTER.festiveModeOnly,
-    );
+  const [pattern, setPattern] = useState<GalleryFormValues["pattern"]>(
+    DEFAULT_FILTER.pattern,
+  );
+  const [festiveModeOnly, setFestiveModeOnly] = useState<
+    GalleryFormValues["festiveModeOnly"]
+  >(DEFAULT_FILTER.festiveModeOnly);
   const [preview, setPreview] = useState<Image | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Image | null>(null);
   const queryClient = useQueryClient();
@@ -104,20 +104,20 @@ function GalleryPage() {
     },
   });
 
-  useEffect(() => {
-    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
-      .matches
+  const images = data ?? [];
+  const total = images.length;
+
+  function scrollToTop() {
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches
       ? "auto"
       : "smooth";
     window.scrollTo({ top: 0, behavior });
-  }, [pattern, festiveModeOnly]);
-
-  const images = data ?? [];
-  const total = images.length;
+  }
 
   function clearFilters() {
     setPattern(DEFAULT_FILTER.pattern);
     setFestiveModeOnly(DEFAULT_FILTER.festiveModeOnly);
+    scrollToTop();
   }
 
   return (
@@ -130,6 +130,7 @@ function GalleryPage() {
             onValueChange={(value) => {
               if (value) {
                 setPattern(value as GalleryFormValues["pattern"]);
+                scrollToTop();
               }
             }}
             variant="outline"
@@ -154,9 +155,10 @@ function GalleryPage() {
               <Switch
                 id="festive-only"
                 checked={festiveModeOnly === "yes"}
-                onCheckedChange={(checked) =>
-                  setFestiveModeOnly(checked ? "yes" : "no")
-                }
+                onCheckedChange={(checked) => {
+                  setFestiveModeOnly(checked ? "yes" : "no");
+                  scrollToTop();
+                }}
               />
               <FieldLabel
                 htmlFor="festive-only"
@@ -186,9 +188,9 @@ function GalleryPage() {
 
         {status === "pending" ? (
           <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
-            {Array.from({ length: 8 }, (_, index) => (
+            {Array.from({ length: 8 }, (_, index) => `skeleton-${index}`).map((key) => (
               <div
-                key={index}
+                key={key}
                 className="overflow-hidden rounded-lg border border-paper/10 bg-ink-soft"
               >
                 <Skeleton className="aspect-square rounded-none" />

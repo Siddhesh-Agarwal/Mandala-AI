@@ -26,9 +26,9 @@ export function Hero() {
           </h1>
 
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/65">
-            Pick a tradition, choose a mood, and let Workers AI draw a Kolam,
-            Rangoli, or Mandala for the floor. Every pattern is saved to your
-            gallery as a square JPEG.
+            Pick a tradition, choose a mood, and let Workers AI draw a Kolam, Rangoli, or
+            Mandala for the floor. Every pattern is saved to your gallery as a square
+            JPEG.
           </p>
 
           <div className="mt-9 flex flex-col gap-3 sm:flex-row">

@@ -33,8 +33,6 @@ export async function generateImage(
     ),
   );
 
-  const urls = await Promise.all(
-    responses.map((response) => putImage(response.image)),
-  );
+  const urls = await Promise.all(responses.map((response) => putImage(response.image)));
   return urls.filter((url) => url !== "");
 }

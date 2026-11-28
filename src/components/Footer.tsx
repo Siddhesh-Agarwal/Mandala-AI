@@ -12,8 +12,8 @@ export function Footer() {
             </span>
           </div>
           <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper/55">
-            Kolam, Rangoli, and Mandala patterns, drawn with Workers AI and kept
-            in your gallery.
+            Kolam, Rangoli, and Mandala patterns, drawn with Workers AI and kept in your
+            gallery.
           </p>
         </div>
 

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import type { z } from "zod";
 import { filterSchema, generateSchema } from "@/lib/schemas";
 
 export const formSchema = generateSchema;

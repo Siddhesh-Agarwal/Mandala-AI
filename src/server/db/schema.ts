@@ -8,7 +8,5 @@ export const imageTable = sqliteTable("image_table", {
   url: text("url").notNull(),
   pattern: text("pattern").notNull(),
   festiveMode: integer("festive_mode", { mode: "boolean" }).notNull(),
-  createdAt: text()
-    .notNull()
-    .default(sql`(CURRENT_TIMESTAMP)`),
+  createdAt: text().notNull().default(sql`(CURRENT_TIMESTAMP)`),
 });

@@ -1,6 +1,4 @@
 import { Download, Trash2 } from "lucide-react";
-import { relativeTime } from "@/lib/format";
-import type { Image } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +7,8 @@ import {
   DialogDescription,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { relativeTime } from "@/lib/format";
+import type { Image } from "@/types";
 
 type PatternPreviewDialogProps = {
   image: Image | null;
@@ -27,9 +27,7 @@ export function PatternPreviewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       {image && (
         <DialogContent className="max-w-3xl gap-0 overflow-hidden border-paper/15 bg-ink p-0 text-paper">
-          <DialogTitle className="sr-only">
-            {image.pattern} pattern preview
-          </DialogTitle>
+          <DialogTitle className="sr-only">{image.pattern} pattern preview</DialogTitle>
           <DialogDescription className="sr-only">
             A larger preview of a generated {image.pattern} pattern.
           </DialogDescription>

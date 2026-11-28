@@ -11,3 +11,4 @@ worker-configuration.d.ts
 .DS_Store
 *.local
 .agents/
+pnpm-debug.log*

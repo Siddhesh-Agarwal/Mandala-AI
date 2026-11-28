@@ -1,11 +1,5 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-  type RefObject,
-} from "react";
 import { useWindowVirtualizer } from "@tanstack/react-virtual";
+import { type RefObject, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { PatternCard } from "@/components/pattern-card";
 import { useGalleryMetrics } from "@/hooks/use-gallery-metrics";
 import type { Image } from "@/types";
@@ -50,21 +44,13 @@ export function VirtualizedGallery({
           onDelete={onDelete}
         />
       ) : (
-        <StaticGrid
-          images={images}
-          onPreview={onPreview}
-          onDelete={onDelete}
-        />
+        <StaticGrid images={images} onPreview={onPreview} onDelete={onDelete} />
       )}
     </div>
   );
 }
 
-function StaticGrid({
-  images,
-  onPreview,
-  onDelete,
-}: VirtualizedGalleryProps) {
+function StaticGrid({ images, onPreview, onDelete }: VirtualizedGalleryProps) {
   return (
     <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
       {images.slice(0, 8).map((image) => (
@@ -103,9 +89,7 @@ function WindowGallery({
 
   const rows = chunk(images, columns);
   const rowHeight =
-    columns > 0
-      ? (width - GAP * (columns - 1)) / columns + CAPTION_HEIGHT + GAP
-      : 0;
+    columns > 0 ? (width - GAP * (columns - 1)) / columns + CAPTION_HEIGHT + GAP : 0;
 
   const virtualizer = useWindowVirtualizer({
     count: rows.length,
@@ -114,6 +98,7 @@ function WindowGallery({
     scrollMargin,
   });
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: remeasure when the layout or row count changes
   useEffect(() => {
     virtualizer.measure();
   }, [virtualizer, rowHeight, columns, images.length]);

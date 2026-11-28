@@ -4,11 +4,7 @@ import type { Image } from "@/types";
 import { Badge } from "./ui/badge";
 import { Button } from "./ui/button";
 import { Card, CardFooter } from "./ui/card";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "./ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
 
 type PatternCardProps = {
   image: Image;

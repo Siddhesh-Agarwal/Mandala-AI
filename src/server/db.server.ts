@@ -1,6 +1,6 @@
+import { env } from "cloudflare:workers";
 import { and, desc, eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { env } from "cloudflare:workers";
 import type { FilterInput } from "@/lib/schemas";
 import type { Image } from "@/types";
 import { imageTable } from "./db/schema";
@@ -29,10 +29,7 @@ export async function insertImageRows(
   rows: { url: string; pattern: string; festiveMode: boolean }[],
 ): Promise<Image[]> {
   if (rows.length === 0) return [];
-  return (await getDb()
-    .insert(imageTable)
-    .values(rows)
-    .returning()) as Image[];
+  return (await getDb().insert(imageTable).values(rows).returning()) as Image[];
 }
 
 export async function deleteImageRow(id: string): Promise<Image | null> {

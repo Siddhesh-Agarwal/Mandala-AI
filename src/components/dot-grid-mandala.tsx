@@ -32,19 +32,13 @@ const dots = Array.from({ length: 9 }, (_, row) =>
 
 const petals = Array.from({ length: 8 }, (_, index) => index * 45);
 
-export function DotGridMandala({
-  size = "hero",
-  className,
-}: DotGridMandalaProps) {
+export function DotGridMandala({ size = "hero", className }: DotGridMandalaProps) {
   return (
     <svg
       viewBox="-110 -110 220 220"
       role="img"
       aria-label="A dot-grid mandala drawn in concentric rings"
-      className={cn(
-        size === "hero" ? "w-full max-w-[520px]" : "size-28",
-        className,
-      )}
+      className={cn(size === "hero" ? "w-full max-w-[520px]" : "size-28", className)}
     >
       <defs>
         <radialGradient id="mandala-glow" cx="50%" cy="50%" r="50%">
@@ -54,12 +48,7 @@ export function DotGridMandala({
         </radialGradient>
       </defs>
 
-      <circle
-        r="24"
-        fill="url(#mandala-glow)"
-        className="mandala-glow"
-        aria-hidden="true"
-      />
+      <circle r="24" fill="url(#mandala-glow)" className="mandala-glow" />
 
       <g fill="none" strokeLinecap="round">
         <circle
@@ -98,7 +87,7 @@ export function DotGridMandala({
         />
       </g>
 
-      <g className="mandala-rotate" aria-hidden="true">
+      <g className="mandala-rotate">
         <g fill="none" stroke="var(--vermilion)" strokeOpacity="0.55">
           {petals.map((angle) => (
             <path
@@ -114,7 +103,7 @@ export function DotGridMandala({
         </g>
       </g>
 
-      <g aria-hidden="true">
+      <g>
         {dots.map((dot) => (
           <circle
             key={`${dot.row}-${dot.col}`}

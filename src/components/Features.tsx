@@ -12,28 +12,24 @@ const modes: Array<{
   {
     pattern: "kolam",
     title: "Kolam",
-    description:
-      "A dot grid drawn in rice flour. Quiet, geometric, and symmetrical.",
+    description: "A dot grid drawn in rice flour. Quiet, geometric, and symmetrical.",
   },
   {
     pattern: "rangoli",
     title: "Rangoli",
-    description:
-      "Color, petals, and lamps. Made for festival floors and doorways.",
+    description: "Color, petals, and lamps. Made for festival floors and doorways.",
   },
   {
     pattern: "mandala",
     title: "Mandala",
-    description:
-      "Radial symmetry that keeps unfolding, from the center to the edge.",
+    description: "Radial symmetry that keeps unfolding, from the center to the edge.",
   },
 ];
 
 const steps = [
   {
     title: "Pick a tradition",
-    description:
-      "Kolam, Rangoli, or Mandala. Each starts from a different geometry.",
+    description: "Kolam, Rangoli, or Mandala. Each starts from a different geometry.",
   },
   {
     title: "Set the mood",
@@ -42,8 +38,7 @@ const steps = [
   },
   {
     title: "Generate",
-    description:
-      "Workers AI draws two square patterns and saves both to the gallery.",
+    description: "Workers AI draws two square patterns and saves both to the gallery.",
   },
 ];
 
@@ -96,9 +91,7 @@ export function Features() {
                     {mode.pattern}
                   </span>
                 </div>
-                <h3 className="mt-8 font-display text-3xl text-ink">
-                  {mode.title}
-                </h3>
+                <h3 className="mt-8 font-display text-3xl text-ink">{mode.title}</h3>
                 <p className="mt-2 text-ink/60">{mode.description}</p>
                 <Link
                   to="/create"
@@ -125,16 +118,9 @@ export function Features() {
 
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {steps.map((step, index) => (
-              <div
-                key={step.title}
-                className="border-t border-paper/15 pt-5"
-              >
-                <span className="font-mono text-xs text-marigold">
-                  0{index + 1}
-                </span>
-                <h3 className="mt-4 text-xl font-medium text-paper">
-                  {step.title}
-                </h3>
+              <div key={step.title} className="border-t border-paper/15 pt-5">
+                <span className="font-mono text-xs text-marigold">0{index + 1}</span>
+                <h3 className="mt-4 text-xl font-medium text-paper">{step.title}</h3>
                 <p className="mt-2 text-paper/55">{step.description}</p>
               </div>
             ))}

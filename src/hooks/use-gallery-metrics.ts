@@ -1,13 +1,11 @@
-import { useEffect, useState, type RefObject } from "react";
+import { type RefObject, useEffect, useState } from "react";
 
 type GalleryMetrics = {
   columns: number;
   width: number;
 };
 
-export function useGalleryMetrics(
-  ref: RefObject<HTMLElement | null>,
-): GalleryMetrics {
+export function useGalleryMetrics(ref: RefObject<HTMLElement | null>): GalleryMetrics {
   const [metrics, setMetrics] = useState<GalleryMetrics>({
     columns: 4,
     width: 1200,
