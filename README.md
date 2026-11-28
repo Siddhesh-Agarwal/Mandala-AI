@@ -1,32 +1,78 @@
 # Mandala AI
 
-This is a tool that generates Kolam and Rangoli patterns. It uses AI to create unique and intricate designs. The tool is designed to help users create beautiful and meaningful designs for various occasions and purposes.
+A single TanStack Start application for generating and sharing Kolam, Rangoli,
+and Mandala patterns with Cloudflare Workers AI. The UI, server functions, and
+data layer all deploy together as one Cloudflare Worker.
 
-## Features
+## Tech stack
 
-- Generate Kolam/Rangoli patterns using AI.
-  - Festive Mode for special occasions.
-- Typesafe API endpoints (via Zod).
-- Typesafe Database (via Drizzle).
-- Gallery to Share and find designs.
+- [TanStack Start](https://tanstack.com/start), Router, and Query
+- React 19, Tailwind CSS 4, shadcn/ui
+- [Drizzle ORM](https://orm.drizzle.team/) on Cloudflare D1
+- Cloudflare R2 for images and Workers AI (`@cf/black-forest-labs/flux-1-schnell`)
+- Vite 8 and Wrangler 4
 
-## Tech Stack
+## Local development
 
-### [Frontend](https://mandala-ai.pages.dev/)
+```bash
+npm install
+npm run db:migrate:local
+npm run dev
+```
 
-- [Vite](https://vitejs.dev/)
-- [React](https://reactjs.org/)
-- [TypeScript](https://www.typescriptlang.org/)
-- [Tailwind CSS](https://tailwindcss.com/)
-- [Shadcn UI](https://ui.shadcn.com/)
-- [Zod](https://zod.dev/)
+`npm run dev` uses local emulated D1 and R2, so the gallery and UI run without a
+Cloudflare account. Vite serves on port 3000 (or the next free port).
 
-### [Backend](https://mandala-ai-backend.siddhesh-agarwal.workers.dev/)
+Image generation calls Workers AI, which is remote even in local dev. To test
+generation locally, authenticate once and enable remote bindings:
 
-- [Hono](https://hono.dev/)
-- [Drizzle](https://orm.drizzle.team/)
-- [Zod](https://zod.dev/)
-- [Cloudflare AI](https://developers.cloudflare.com/ai/)
-- [Cloudflare D1](https://developers.cloudflare.com/d1/)
-- [Cloudflare R2](https://developers.cloudflare.com/r2/)
-- [Cloudflare Workers](https://developers.cloudflare.com/workers/)
+```bash
+npx wrangler login
+CLOUDFLARE_REMOTE_BINDINGS=true npm run dev
+```
+
+Without those, the app loads and browses the gallery but generation fails.
+
+## Database
+
+The schema lives in `src/server/db/schema.ts`. Migrations are committed in
+`drizzle/`.
+
+```bash
+npm run db:generate       # generate a new migration from schema changes
+npm run db:migrate:local  # apply migrations to local D1
+npm run db:migrate:remote # apply migrations to production D1
+```
+
+## Images
+
+Generated images are stored in the `mandala-ai` R2 bucket and served same-origin
+at `/media/<key>` by `src/routes/media/$.ts`. Rows created before this migration
+keep their absolute `*.r2.dev` URLs and still render.
+
+## Deploy
+
+```bash
+npm run db:migrate:remote
+npm run deploy
+```
+
+The Worker is configured for `mandala.siddhesh.ccc` in `wrangler.jsonc`. The
+`siddhesh.ccc` zone must be active in the Cloudflare account; if it is not,
+remove the `routes` entry and deploy to `mandala-ai.<account>.workers.dev`
+instead.
+
+`npm run cf-typegen` (also run by `postinstall`) regenerates
+`worker-configuration.d.ts` from `wrangler.jsonc`.
+
+## Project layout
+
+```
+src/
+  routes/          file-based pages plus the /media route
+  components/      UI and shadcn primitives
+  server/          *.server.ts data/AI/R2 helpers and *.functions.ts server functions
+  lib/             schemas, utilities, R2 key helper
+  types/           shared client types
+drizzle/           committed D1 migrations
+```
