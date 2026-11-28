@@ -1,5 +1,4 @@
 import { env } from "cloudflare:workers";
-import { randomInt } from "node:crypto";
 import type { Pattern } from "@/lib/schemas";
 import { putImage } from "./storage.server";
 
@@ -30,12 +29,7 @@ export async function generateImage(
   const prompt = getPrompt(pattern, festiveMode);
   const responses = await Promise.all(
     Array.from({ length: numImages }, () =>
-      env.AI.run("@cf/black-forest-labs/flux-1-schnell", {
-        prompt,
-        negative_prompt:
-          "blurry, messy, distorted shapes, extra limbs, random objects, watermark, text, low quality",
-        seed: randomInt(0, 1000),
-      } as Ai_Cf_Black_Forest_Labs_Flux_1_Schnell_Input),
+      env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt }),
     ),
   );
 

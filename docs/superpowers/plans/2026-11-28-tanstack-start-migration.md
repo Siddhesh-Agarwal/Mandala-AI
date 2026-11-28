@@ -536,7 +536,9 @@ export async function deleteImageObject(url: string): Promise<void> {
 
 `ai.server.ts`: port `getPrompt` and `generateImage` from
 `backend/src/utils.ts`, replacing `getDataURL` with `putImage`. Keep the Flux
-prompts, negative prompt, and `randomInt(0, 1000)` seed. `generateImage` takes
+prompts. The current model schema accepts only `prompt` (and optional `steps`);
+passing `negative_prompt` or `seed` returns a 5006 "Additional or unevaluated
+properties" error, so omit them. `generateImage` takes
 `(pattern: Pattern, festiveMode: boolean, numImages = 2)` and returns
 `Promise<string[]>` of `/media/*` paths.
 
