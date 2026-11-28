@@ -42,21 +42,6 @@ const steps = [
   },
 ];
 
-const notes = [
-  {
-    title: "Square JPEGs",
-    description: "1024 × 1024, ready to download and print.",
-  },
-  {
-    title: "Saved automatically",
-    description: "Every generation lands in the gallery.",
-  },
-  {
-    title: "No sign-up",
-    description: "Open the studio and draw.",
-  },
-];
-
 export function Features() {
   return (
     <>
@@ -64,9 +49,6 @@ export function Features() {
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-marigold">
-                Three traditions
-              </p>
               <h2 className="mt-4 font-display text-4xl text-paper sm:text-5xl">
                 One studio. Three ways to draw.
               </h2>
@@ -117,22 +99,10 @@ export function Features() {
           </h2>
 
           <div className="mt-10 grid gap-8 md:grid-cols-3">
-            {steps.map((step, index) => (
+            {steps.map(step => (
               <div key={step.title} className="border-t border-paper/15 pt-5">
-                <span className="font-mono text-xs text-marigold">0{index + 1}</span>
                 <h3 className="mt-4 text-xl font-medium text-paper">{step.title}</h3>
                 <p className="mt-2 text-paper/55">{step.description}</p>
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-16 grid gap-6 border-t border-paper/10 pt-6 sm:grid-cols-3">
-            {notes.map((note) => (
-              <div key={note.title}>
-                <h4 className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/35">
-                  {note.title}
-                </h4>
-                <p className="mt-1 text-sm text-paper/65">{note.description}</p>
               </div>
             ))}
           </div>
