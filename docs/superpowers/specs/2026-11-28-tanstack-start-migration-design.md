@@ -51,8 +51,12 @@ place of the HTTP client.
 - **Package manager:** npm (existing lockfiles are npm).
 - **Existing data:** D1 database `mandala-ai`
   (`e5463bbb-a807-4e8c-b639-4c849dd9a306`), R2 bucket `mandala-ai`, AI binding
-  `AI`, public R2 base URL
-  `https://pub-c85aef26888243298d5f48ab9e3a8d8b.r2.dev`.
+  `AI`. The bucket's legacy public base URL is
+  `https://pub-c85aef26888243298d5f48ab9e3a8d8b.r2.dev`, but new images no
+  longer use it.
+- **Hosting:** Cloudflare Workers at custom domain `mandala.siddhesh.ccc`.
+  The Pages project is retired. Deploy requires the `siddhesh.ccc` zone to be
+  active in the Cloudflare account.
 - **Node:** 24 is available locally; TanStack Start/Vite require modern Node.
 
 ## Approaches considered
@@ -94,6 +98,7 @@ src/
     index.tsx                # /
     create.tsx               # /create
     gallery.tsx              # /gallery
+    media/$.ts               # GET /media/* streams an R2 object
   components/                # moved from frontend/src/components
   lib/
     utils.ts                 # moved
@@ -103,8 +108,9 @@ src/
     db/schema.ts             # drizzle imageTable (unchanged)
     db.server.ts             # getDb() -> drizzle(env.DB)
     ai.server.ts             # prompts + env.AI generation
-    storage.server.ts        # env.R2 put/delete + public URL
+    storage.server.ts        # env.R2 put/delete + /media URL
     images.functions.ts      # createServerFn wrappers
+drizzle/                     # generated baseline migration (committed)
 docs/superpowers/specs/     # this document
 ```
 
@@ -160,10 +166,20 @@ Implementation details:
 - `getDb()` constructs `drizzle(env.DB)` inside the handler; no module-level
   binding capture.
 - `env` is imported from `cloudflare:workers` in `.server.ts` modules only.
-- The R2 upload path keeps the existing base64 decode + `crypto.randomUUID`
-  key + public URL shape.
-- The `generateImages` server function inserts all generated rows in one
-  `.values(rows).returning()` call.
+- The R2 upload path decodes the base64 model output, stores it under a
+  `crypto.randomUUID()` key, and returns a same-origin `/media/<key>` path.
+  The legacy `pub-*.r2.dev` URL is no longer produced. `contentEncoding:
+  "base64"` is dropped from the R2 metadata because the stored bytes are
+  already decoded binary.
+- `generateImages` inserts all generated rows in one `.values(rows).returning()`
+  call.
+- `routes/media/$.ts` is a server route (`GET /media/*`) that reads
+  `params._splat` from `env.R2`, returns the object body with its content type
+  and `Cache-Control: public, max-age=31536000, immutable`, or 404 if absent.
+  This makes local dev (local R2) and production behave identically without a
+  public bucket. Existing rows with absolute `r2.dev` URLs continue to render.
+- Delete derives the key from either an absolute `r2.dev` URL or a relative
+  `/media/<key>` URL (last path segment), then awaits `env.R2.delete(key)`.
 
 Client integration:
 
@@ -190,10 +206,18 @@ Root `wrangler.jsonc`:
 - `main`: `@tanstack/react-start/server-entry`
 - `compatibility_date`: current at implementation time
 - `compatibility_flags`: `["nodejs_compat"]`
-- `d1_databases`: binding `DB`, database `mandala-ai`, same database id
+- `d1_databases`: binding `DB`, database `mandala-ai`, same database id,
+  `migrations_dir: "drizzle"`
 - `r2_buckets`: binding `R2`, bucket `mandala-ai`
 - `ai`: binding `AI`
 - `observability`: enabled, full head sampling
+- `routes`: `[{ "pattern": "mandala.siddhesh.ccc", "custom_domain": true }]`
+
+Local dev keeps the standard local emulated D1/R2 (no `remote: true`). A
+baseline Drizzle migration is committed so the local D1 has `image_table`; it
+is applied locally before dev and remotely before the first deploy. Workers AI
+is a remote-only binding and still proxies to Cloudflare during local dev
+(`wrangler login` required for generation).
 
 Root `vite.config.ts` plugin order:
 `tailwindcss()`, `cloudflare({ viteEnvironment: { name: 'ssr' } })`,
@@ -212,6 +236,9 @@ Scripts:
   "deploy": "npm run build && wrangler deploy",
   "cf-typegen": "wrangler types",
   "postinstall": "WRANGLER_LOG=warn npm run --silent cf-typegen",
+  "db:generate": "drizzle-kit generate",
+  "db:migrate:local": "wrangler d1 migrations apply mandala-ai --local",
+  "db:migrate:remote": "wrangler d1 migrations apply mandala-ai --remote",
   "lint": "eslint ."
 }
 ```
@@ -242,32 +269,41 @@ official TanStack Start Cloudflare example's compatible set.
 1. Restore the accidental CRLF changes on `main`, add `.gitattributes`
    (`* text=auto eol=lf`), create `feat/tanstack-start`.
 2. Scaffold root config and merge the two `package.json` files into one.
-3. Move frontend assets/components/lib/types into `src/`; build router, root,
-   and route files; swap links.
-4. Port backend logic into `src/server/*`; add `images.functions.ts`; update
+3. Move the Drizzle schema, generate and commit a baseline migration, and apply
+   it to local D1.
+4. Move frontend assets/components/lib/types into `src/`; build router, root,
+   and route files; swap links; add the `/media/*` route.
+5. Port backend logic into `src/server/*`; add `images.functions.ts`; update
    callers; delete `backend/`.
-5. Delete `frontend/`, rewrite the README for the single-app workflow.
-6. Verify, then commit in reviewable chunks:
+6. Delete `frontend/`, rewrite the README for the single-app workflow.
+7. Verify, then commit in reviewable chunks:
    scaffolding → routing/UI move → server functions → cleanup/docs.
 
 ## Verification
 
 - `npm install` (runs `cf-typegen`).
+- `npm run db:migrate:local`; confirm `image_table` exists in local D1.
 - `npm run build` (Vite build + `tsc --noEmit`).
 - `npx wrangler deploy --dry-run` to validate the Worker bundle and bindings
   without publishing.
-- `npm run dev`; smoke `/`, `/create`, `/gallery` (SSR shell, hydration, no
-  console errors).
-- Full generation/deletion exercises Workers AI and R2 and requires
-  `wrangler login`; this is a manual check, not part of automated verification.
+- `npm run dev`; smoke `/`, `/create`, `/gallery` (SSR shell, hydration, empty
+  gallery state rather than an error, `/media/<key>` returns 404 for unknown
+  keys).
+- Live verification is approved: after deploying, generate two images, confirm
+  they render through `/media/*`, delete both in the UI, and confirm the D1 rows
+  and R2 objects are gone. This requires `wrangler login` and will write to the
+  production gallery temporarily.
 - No test suite exists; no tests are added by this migration.
 
 ## Follow-ups and risks
 
-- **URL change:** the unified Worker gets a `workers.dev` URL or a custom
-  domain. `mandala-ai.pages.dev` stops serving the app unless a domain move is
-  requested. The old Pages project and backend Worker should be retired after a
-  successful deploy.
+- **Hostname:** the app is served at `mandala.siddhesh.ccc`; deploy requires the
+  `siddhesh.ccc` zone to be active in the Cloudflare account. If Wrangler
+  rejects the domain, fall back to `mandala-ai.<account>.workers.dev` and attach
+  the domain once DNS is available. The old Pages project and backend Worker
+  should be retired after a successful deploy.
+- **Legacy image URLs:** rows created before the migration still point at
+  `pub-*.r2.dev`; they keep working. New rows store `/media/<key>`.
 - **Workers AI locally:** the AI binding requires Wrangler authentication;
   generation cannot be verified offline.
 - **Hydration:** `moment(...).fromNow()` is client-rendered because images load
