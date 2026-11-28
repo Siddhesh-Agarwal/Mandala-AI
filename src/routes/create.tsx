@@ -1,13 +1,17 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Sparkles } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { DotGridMandala } from "@/components/dot-grid-mandala";
 import { DeletePatternDialog } from "@/components/gallery/delete-pattern-dialog";
 import { PatternPreviewDialog } from "@/components/gallery/pattern-preview-dialog";
 import { PatternCard } from "@/components/pattern-card";
 import { PatternGlyph } from "@/components/pattern-glyph";
+import {
+  TurnstileWidget,
+  type TurnstileWidgetHandle,
+} from "@/components/turnstile-widget";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -59,17 +63,22 @@ function CreatePage() {
   const [images, setImages] = useState<Image[]>([]);
   const [preview, setPreview] = useState<Image | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Image | null>(null);
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle>(null);
   const queryClient = useQueryClient();
 
   const generate = useMutation({
-    mutationFn: () => generateImages({ data: { pattern, festiveMode } }),
+    mutationFn: (token: string) =>
+      generateImages({ data: { pattern, festiveMode, turnstileToken: token } }),
     onMutate: () => setImages([]),
     onSuccess: (rows) => setImages(rows),
+    onSettled: () => turnstileRef.current?.reset(),
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteImage({ data: { id } }),
-    onSuccess: (_row, id) => {
+    mutationFn: (input: { id: string; turnstileToken: string }) =>
+      deleteImage({ data: input }),
+    onSuccess: (_row, { id }) => {
       setImages((current) => current.filter((image) => image.id !== id));
       queryClient.invalidateQueries({ queryKey: ["images"] });
       toast.success("Pattern deleted.");
@@ -119,7 +128,8 @@ function CreatePage() {
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  generate.mutate();
+                  if (!turnstileToken) return;
+                  generate.mutate(turnstileToken);
                 }}
               >
                 <FieldGroup>
@@ -180,11 +190,24 @@ function CreatePage() {
                     </div>
                   </Field>
 
+                  <Field>
+                    <p className="text-sm font-medium text-ink">Verification</p>
+                    <TurnstileWidget
+                      ref={turnstileRef}
+                      action="generate"
+                      theme="light"
+                      onToken={setTurnstileToken}
+                    />
+                    <FieldDescription className="text-ink/55">
+                      Protected by Cloudflare Turnstile.
+                    </FieldDescription>
+                  </Field>
+
                   <Button
                     type="submit"
                     size="xl"
                     className="w-full"
-                    disabled={generate.isPending}
+                    disabled={generate.isPending || !turnstileToken}
                   >
                     {generate.isPending ? (
                       <Spinner data-icon="inline-start" />
@@ -298,8 +321,10 @@ function CreatePage() {
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-        onConfirm={() => {
-          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        onConfirm={(turnstileToken) => {
+          if (deleteTarget) {
+            deleteMutation.mutate({ id: deleteTarget.id, turnstileToken });
+          }
         }}
         isPending={deleteMutation.isPending}
       />

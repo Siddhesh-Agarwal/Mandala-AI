@@ -51,6 +51,35 @@ Generated images are stored in the `mandala-ai` R2 bucket and served same-origin
 at `/media/<key>` by `src/routes/media/$.ts`. Rows created before this migration
 keep their absolute `*.r2.dev` URLs and still render.
 
+## Bot protection
+
+Pattern generation and deletion are protected by Cloudflare Turnstile. The
+managed widget lives in `src/components/turnstile-widget.tsx`, and the server
+functions verify every token with Siteverify before calling Workers AI or
+deleting an image.
+
+Local development reads the secret from `.dev.vars` (gitignored):
+
+```dotenv
+TURNSTILE_SECRET=<widget secret>
+TURNSTILE_HOSTNAMES=mandala.siddhesh.cc,localhost,127.0.0.1
+```
+
+Production hostnames come from `vars.TURNSTILE_HOSTNAMES` in `wrangler.jsonc`.
+Set the Worker secret before deploying; the `secrets.required` entry makes
+Wrangler reject a deploy without it:
+
+```bash
+pnpm exec wrangler secret put TURNSTILE_SECRET
+```
+
+The production widget is registered for `mandala.siddhesh.cc`. If `localhost`
+is not listed under Hostname Management, `/create` on `http://localhost:3000`
+shows Turnstile error `110200`; add `localhost` and `127.0.0.1` there, or use
+Cloudflare's test sitekeys for local work. The `workers.dev` hostname cannot
+obtain a token; add it to both the widget and `TURNSTILE_HOSTNAMES` if that URL
+is still used.
+
 ## Deploy
 
 ```bash
@@ -62,15 +91,16 @@ The Worker is deployed at
 `https://mandala-ai.siddhesh-agarwal.workers.dev` via the `workers_dev` route in
 `wrangler.jsonc`.
 
-The account's active zone is `siddhesh.cc` (not `siddhesh.ccc`). To serve the
-app at a custom domain, add a route for `mandala.siddhesh.cc` once that
-hostname is confirmed:
+The account's active zone is `siddhesh.cc` (not `siddhesh.ccc`). Production is
+served at `mandala.siddhesh.cc`; if that route is not already configured, add
+it:
 
 ```jsonc
 "routes": [{ "pattern": "mandala.siddhesh.cc", "custom_domain": true }]
 ```
 
-Then redeploy with `pnpm run deploy`.
+Then redeploy with `pnpm run deploy`. Turnstile is registered for this
+hostname, so the `workers.dev` URL cannot obtain a token.
 
 `pnpm run cf-typegen` (also run by `postinstall`) regenerates
 `worker-configuration.d.ts` from `wrangler.jsonc`.

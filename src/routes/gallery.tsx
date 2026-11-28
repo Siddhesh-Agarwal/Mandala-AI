@@ -89,7 +89,8 @@ function GalleryPage() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id: string) => deleteImage({ data: { id } }),
+    mutationFn: (input: { id: string; turnstileToken: string }) =>
+      deleteImage({ data: input }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["images"] });
       toast.success("Pattern deleted.");
@@ -265,8 +266,10 @@ function GalleryPage() {
         onOpenChange={(open) => {
           if (!open) setDeleteTarget(null);
         }}
-        onConfirm={() => {
-          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        onConfirm={(turnstileToken) => {
+          if (deleteTarget) {
+            deleteMutation.mutate({ id: deleteTarget.id, turnstileToken });
+          }
         }}
         isPending={deleteMutation.isPending}
       />

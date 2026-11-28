@@ -7,6 +7,8 @@ dist
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
 worker-configuration.d.ts
 .DS_Store
 *.local
