@@ -1,54 +1,44 @@
 import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="bg-foreground text-background py-16">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
-          <div className="col-span-1 md:col-span-2">
-            <div className="flex items-center mb-4">
-              <Sparkles className="h-8 w-8 text-primary-glow mr-3" />
-              <h3 className="font-playfair text-2xl font-bold">MandalaAI</h3>
-            </div>
-            <p className="text-background/80 font-inter leading-relaxed mb-6 max-w-md">
-              Preserving ancient Indian art traditions through modern AI
-              technology. Create beautiful Kolam and Rangoli patterns that honor
-              cultural heritage while embracing innovation.
-            </p>
+    <footer className="border-t border-paper/10 bg-ink">
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 px-5 py-12 sm:px-8 md:flex-row md:items-end md:justify-between">
+        <div>
+          <div className="flex items-baseline gap-2">
+            <span className="font-display text-3xl text-paper">Mandala</span>
+            <span className="font-mono text-[10px] tracking-[0.28em] text-marigold">
+              AI
+            </span>
           </div>
-
-          <div>
-            <h4 className="font-playfair text-lg font-semibold mb-4">
-              Features
-            </h4>
-            <ul className="space-y-3 font-inter">
-              <li>
-                <Link
-                  to="/create"
-                  className="text-background/80 hover:text-background transition-colors"
-                >
-                  Generate
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/gallery"
-                  className="text-background/80 hover:text-background transition-colors"
-                >
-                  Gallery
-                </Link>
-              </li>
-            </ul>
-          </div>
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper/55">
+            Kolam, Rangoli, and Mandala patterns, drawn with Workers AI and kept
+            in your gallery.
+          </p>
         </div>
 
-        <div className="border-t border-background/20 pt-8">
-          <div className="flex flex-col md:flex-row justify-between items-center">
-            <p className="text-background/60 font-inter text-sm mb-4 md:mb-0">
-              © 2025 Centille. All rights reserved.
-            </p>
-          </div>
+        <nav className="flex flex-wrap gap-x-8 gap-y-3 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/45">
+          <Link to="/create" className="transition-colors hover:text-paper">
+            Create
+          </Link>
+          <Link to="/gallery" className="transition-colors hover:text-paper">
+            Gallery
+          </Link>
+          <a
+            href="https://github.com/Siddhesh-Agarwal/Mandala-AI"
+            target="_blank"
+            rel="noreferrer"
+            className="transition-colors hover:text-paper"
+          >
+            Source
+          </a>
+        </nav>
+      </div>
+
+      <div className="border-t border-paper/10">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/30 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <span>Kolam · Rangoli · Mandala / Workers AI on Cloudflare</span>
+          <span>© 2026 Centille</span>
         </div>
       </div>
     </footer>

@@ -1,204 +1,318 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Loader, Sparkles } from "lucide-react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowLeft, Sparkles } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { ImageCard } from "@/components/ImageCard";
+import { toast } from "sonner";
+import { DotGridMandala } from "@/components/dot-grid-mandala";
+import { DeletePatternDialog } from "@/components/gallery/delete-pattern-dialog";
+import { PatternPreviewDialog } from "@/components/gallery/pattern-preview-dialog";
+import { PatternCard } from "@/components/pattern-card";
+import { PatternGlyph } from "@/components/pattern-glyph";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { generateImages } from "@/server/images.functions";
-import { type FormValues, formSchema, type Image } from "@/types";
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import type { GenerateInput, Pattern } from "@/lib/schemas";
+import { deleteImage, generateImages } from "@/server/images.functions";
+import type { Image } from "@/types";
 
-export const Route = createFileRoute("/create")({ component: CreatePage });
+const traditions: Array<{ value: Pattern; label: string }> = [
+  { value: "kolam", label: "Kolam" },
+  { value: "rangoli", label: "Rangoli" },
+  { value: "mandala", label: "Mandala" },
+];
 
-async function generateImage(values: FormValues): Promise<Image[]> {
-  return generateImages({ data: values });
+function isPattern(value: unknown): value is Pattern {
+  return value === "kolam" || value === "rangoli" || value === "mandala";
 }
 
+export const Route = createFileRoute("/create")({
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { pattern?: Pattern } => ({
+    pattern: isPattern(search.pattern) ? search.pattern : undefined,
+  }),
+  component: CreatePage,
+});
+
 function CreatePage() {
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      pattern: "kolam",
-      festiveMode: "no",
-    },
-  });
+  const { pattern: searchPattern } = Route.useSearch();
+  const pattern = searchPattern ?? "kolam";
+  const navigate = useNavigate();
+  const [festiveMode, setFestiveMode] =
+    useState<GenerateInput["festiveMode"]>("no");
   const [images, setImages] = useState<Image[]>([]);
-  const { mutate, isPending, isIdle, isError, error } = useMutation({
-    mutationFn: generateImage,
-    onSuccess: (response: Image[]) => {
-      setImages(response);
+  const [preview, setPreview] = useState<Image | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Image | null>(null);
+  const queryClient = useQueryClient();
+
+  const generate = useMutation({
+    mutationFn: () =>
+      generateImages({ data: { pattern, festiveMode } }),
+    onMutate: () => setImages([]),
+    onSuccess: (rows) => setImages(rows),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteImage({ data: { id } }),
+    onSuccess: (_row, id) => {
+      setImages((current) => current.filter((image) => image.id !== id));
+      queryClient.invalidateQueries({ queryKey: ["images"] });
+      toast.success("Pattern deleted.");
+      setDeleteTarget(null);
     },
     onError: (error) => {
-      console.error("Generation failed:", error);
-      setImages([]);
+      toast.error(
+        error instanceof Error ? error.message : "Could not delete the pattern.",
+      );
     },
   });
 
-  async function handleSubmit(values: FormValues) {
-    setImages([]);
-    mutate(values);
-  }
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/10 to-accent/10 flex items-center justify-center p-6">
-      <div className="w-full max-w-md">
+    <main className="min-h-screen bg-ink">
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <Link
           to="/"
-          className="inline-flex items-center text-muted-foreground hover:text-foreground mb-8 transition-colors"
+          className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/45 transition-colors hover:text-paper"
         >
-          <ArrowLeft className="h-4 w-4 mr-2" />
-          Back to Home
+          <ArrowLeft data-icon="inline-start" />
+          Back to the studio
         </Link>
-        {isIdle ? (
-          // Main Card
-          <Card className="bg-card border border-border rounded-lg p-8 shadow-glow">
-            <CardHeader className="text-center">
-              <CardTitle className="flex items-center justify-center">
-                <Sparkles className="h-8 w-8 text-primary mr-3" />
-                <h1 className="font-playfair text-3xl font-bold text-foreground">
-                  Create Pattern
-                </h1>
-              </CardTitle>
-              <CardDescription>
-                Choose your pattern type and preferences
-              </CardDescription>
+
+        <div className="mt-8">
+          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-marigold">
+            The studio
+          </p>
+          <h1 className="mt-3 font-display text-4xl text-paper sm:text-5xl">
+            Draw a pattern.
+          </h1>
+          <p className="mt-3 max-w-xl text-paper/55">
+            Two decisions. Workers AI draws two square patterns and saves both
+            to the gallery.
+          </p>
+        </div>
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-[380px_1fr]">
+          <Card className="h-fit gap-0 bg-paper p-6">
+            <CardHeader className="px-0">
+              <h2 className="font-display text-3xl text-ink">Recipe</h2>
+              <p className="mt-1 text-sm text-ink/55">
+                Pick a tradition and set the mood.
+              </p>
             </CardHeader>
 
-            <CardContent>
-              <Form {...form}>
-                <form
-                  className="space-y-6"
-                  onSubmit={form.handleSubmit(handleSubmit)}
-                >
-                  {/* Pattern Type Dropdown */}
-                  <FormField
-                    name="pattern"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Pattern Type</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
+            <CardContent className="px-0 pt-6">
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  generate.mutate();
+                }}
+              >
+                <FieldGroup>
+                  <FieldSet>
+                    <FieldLegend className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/50">
+                      Tradition
+                    </FieldLegend>
+                    <ToggleGroup
+                      type="single"
+                      value={pattern}
+                      onValueChange={(value) => {
+                        if (isPattern(value)) {
+                          generate.reset();
+                          navigate({
+                            to: "/create",
+                            search: { pattern: value },
+                            replace: true,
+                          });
+                        }
+                      }}
+                      disabled={generate.isPending}
+                      variant="outline"
+                      spacing={2}
+                      className="grid w-full grid-cols-3 gap-2"
+                      aria-label="Choose a tradition"
+                    >
+                      {traditions.map((tradition) => (
+                        <ToggleGroupItem
+                          key={tradition.value}
+                          value={tradition.value}
+                          className="h-auto flex-col gap-2 px-2 py-3"
                         >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select pattern type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="kolam">Kolam</SelectItem>
-                            <SelectItem value="rangoli">Rangoli</SelectItem>
-                            <SelectItem value="mandala">Mandala</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  {/* Festive Mode Checkbox */}
-                  <FormField
-                    name="festiveMode"
-                    control={form.control}
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center space-x-2 space-y-0">
-                        <FormControl>
-                          <Checkbox
-                            checked={field.value === "yes"}
-                            onCheckedChange={(value) =>
-                              field.onChange(value ? "yes" : "no")
-                            }
+                          <PatternGlyph
+                            pattern={tradition.value}
+                            className="size-9"
                           />
-                        </FormControl>
-                        <FormLabel className="font-normal cursor-pointer">
-                          Festive Mode
-                        </FormLabel>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
+                          <span className="text-xs">{tradition.label}</span>
+                        </ToggleGroupItem>
+                      ))}
+                    </ToggleGroup>
+                  </FieldSet>
 
-                  {/* Generate Button */}
+                  <Field>
+                    <div className="flex items-start justify-between gap-4">
+                      <div className="flex flex-col gap-1.5">
+                        <FieldLabel
+                          htmlFor="festive-mode"
+                          className="text-ink"
+                        >
+                          Festive mode
+                        </FieldLabel>
+                        <FieldDescription className="text-ink/55">
+                          Adds lamps and flowers to the prompt.
+                        </FieldDescription>
+                      </div>
+                      <Switch
+                        id="festive-mode"
+                        checked={festiveMode === "yes"}
+                        onCheckedChange={(checked) =>
+                          setFestiveMode(checked ? "yes" : "no")
+                        }
+                        disabled={generate.isPending}
+                      />
+                    </div>
+                  </Field>
+
                   <Button
                     type="submit"
-                    size={"xl"}
-                    variant={"default"}
-                    className="w-full font-semibold text-lg"
-                    disabled={isPending}
+                    size="xl"
+                    className="w-full"
+                    disabled={generate.isPending}
                   >
-                    <Sparkles className="h-5 w-5 mr-2" />
-                    Generate Pattern
+                    {generate.isPending ? (
+                      <Spinner data-icon="inline-start" />
+                    ) : (
+                      <Sparkles data-icon="inline-start" />
+                    )}
+                    {generate.isPending ? "Generating…" : "Generate pattern"}
                   </Button>
-                </form>
-              </Form>
+                </FieldGroup>
+              </form>
             </CardContent>
           </Card>
-        ) : isPending ? (
-          <Card className="bg-card border border-border rounded-lg p-8 shadow-glow">
-            <CardContent className="flex flex-col items-center justify-center py-12">
-              <Loader className="h-10 w-10 animate-spin mb-4" />
-              <p className="text-muted-foreground">
-                Generating your {form.getValues("pattern")} pattern...
-              </p>
-            </CardContent>
-          </Card>
-        ) : isError ? (
-          <Card className="border-destructive">
-            <CardContent className="text-center">
-              <div className="text-destructive-foreground bg-destructive/75 border border-destructive py-4 px-6 rounded-lg">
-                <p className="font-semibold mb-2">Generation Failed</p>
-                <p className="text-sm">
-                  {error instanceof Error
-                    ? error.message
-                    : "Please try again later."}
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        ) : (
-          <div className="flex flex-col gap-6">
-            <div className="text-center">
-              <div className="flex items-center justify-center text-2xl">
-                <Sparkles className="h-6 w-6 text-primary mr-2" />
-                Generated Patterns
-              </div>
-              <div className="text-muted">
-                Your {form.getValues("pattern")} patterns are ready!
-              </div>
+
+          <section
+            className="relative min-h-[440px] overflow-hidden rounded-lg border border-paper/15 bg-ink-soft p-5 sm:p-6"
+            aria-live="polite"
+            aria-busy={generate.isPending}
+          >
+            <div
+              className="pointer-events-none absolute inset-0 bg-dot-grid opacity-30"
+              aria-hidden="true"
+            />
+
+            <div className="relative flex items-center justify-between gap-4">
+              <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/45">
+                Canvas
+              </h2>
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/35">
+                {generate.isPending
+                  ? "Drawing"
+                  : images.length > 0
+                    ? `${images.length} patterns`
+                    : "Empty"}
+              </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
-              {images.map((image) => (
-                <ImageCard image={image} key={image.id} />
-              ))}
+
+            <div className="relative mt-5">
+              {generate.isPending ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {Array.from({ length: 2 }, (_, index) => (
+                    <div
+                      key={index}
+                      className="overflow-hidden rounded-lg border border-paper/10"
+                    >
+                      <Skeleton className="aspect-square rounded-none" />
+                      <div className="flex items-center justify-between p-3">
+                        <Skeleton className="h-3 w-16" />
+                        <Skeleton className="h-3 w-12" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : generate.isError ? (
+                <Alert
+                  variant="destructive"
+                  className="border-destructive/40 bg-ink text-paper"
+                >
+                  <AlertTitle>The AI couldn't finish that pattern.</AlertTitle>
+                  <AlertDescription className="text-paper/60">
+                    {generate.error instanceof Error
+                      ? generate.error.message
+                      : "Please try again."}
+                  </AlertDescription>
+                </Alert>
+              ) : images.length > 0 ? (
+                <div className="grid gap-4 sm:grid-cols-2">
+                  {images.map((image) => (
+                    <PatternCard
+                      key={image.id}
+                      image={image}
+                      onPreview={() => setPreview(image)}
+                      onDelete={() => setDeleteTarget(image)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Empty className="border border-paper/15">
+                  <EmptyMedia>
+                    <DotGridMandala size="compact" />
+                  </EmptyMedia>
+                  <EmptyHeader>
+                    <EmptyTitle className="font-display text-3xl text-paper">
+                      The canvas is empty.
+                    </EmptyTitle>
+                    <EmptyDescription className="text-paper/55">
+                      Pick a tradition and generate your first pattern.
+                    </EmptyDescription>
+                  </EmptyHeader>
+                </Empty>
+              )}
             </div>
-          </div>
-        )}
+          </section>
+        </div>
       </div>
-    </div>
+
+      <PatternPreviewDialog
+        image={preview}
+        open={Boolean(preview)}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null);
+        }}
+        onDelete={() => {
+          setDeleteTarget(preview);
+          setPreview(null);
+        }}
+      />
+
+      <DeletePatternDialog
+        image={deleteTarget}
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        }}
+        isPending={deleteMutation.isPending}
+      />
+    </main>
   );
 }

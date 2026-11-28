@@ -1,95 +1,61 @@
 import { Link } from "@tanstack/react-router";
-import { Download, Palette, Sparkles } from "lucide-react";
+import { ArrowRight, Sparkles } from "lucide-react";
+import { DotGridMandala } from "@/components/dot-grid-mandala";
 import { Button } from "@/components/ui/button";
 
 export function Hero() {
   return (
-    <section className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background Image with Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-br from-primary/80 via-secondary/60 to-accent/70" />
+    <section className="relative overflow-hidden border-b border-paper/10">
+      <div className="absolute inset-0 bg-dot-grid opacity-40" aria-hidden="true" />
+      <div
+        className="pointer-events-none absolute -top-40 right-[-12%] size-[520px] rounded-full bg-marigold/10 blur-3xl"
+        aria-hidden="true"
+      />
 
-      {/* Floating Geometric Elements */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-20 left-10 w-32 h-32 bg-gradient-mandala rounded-full opacity-20 animate-pulse" />
-        <div
-          className="absolute bottom-32 right-16 w-24 h-24 bg-gradient-mandala rounded-full opacity-30 animate-bounce"
-          style={{ animationDelay: "1s" }}
-        />
-        <div
-          className="absolute top-1/2 left-20 w-16 h-16 bg-gradient-mandala rounded-full opacity-25 animate-pulse"
-          style={{ animationDelay: "2s" }}
-        />
-      </div>
+      <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-28">
+        <div className="max-w-2xl">
+          <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.26em] text-marigold">
+            <span className="size-1.5 rounded-full bg-marigold" aria-hidden="true" />
+            AI-generated folk art
+          </p>
 
-      {/* Content */}
-      <div className="relative z-10 text-center px-6 max-w-5xl mx-auto">
-        <div className="flex items-center justify-center mb-6">
-          <Sparkles className="h-8 w-8 text-accent mr-3" />
-          <h1 className="font-playfair text-5xl md:text-7xl font-bold text-primary-foreground drop-shadow-lg">
-            MandalaAI
+          <h1 className="mt-6 font-display text-5xl leading-[0.95] text-paper sm:text-6xl lg:text-7xl">
+            Draw a Kolam
+            <br />
+            with a sentence.
           </h1>
+
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-paper/65">
+            Pick a tradition, choose a mood, and let Workers AI draw a Kolam,
+            Rangoli, or Mandala for the floor. Every pattern is saved to your
+            gallery as a square JPEG.
+          </p>
+
+          <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+            <Button asChild size="xl">
+              <Link to="/create">
+                <Sparkles data-icon="inline-start" />
+                Start creating
+              </Link>
+            </Button>
+            <Button asChild size="xl" variant="outline">
+              <Link to="/gallery">
+                Browse the gallery
+                <ArrowRight data-icon="inline-end" />
+              </Link>
+            </Button>
+          </div>
+
+          <p className="mt-8 font-mono text-[10px] uppercase tracking-[0.22em] text-paper/35">
+            Kolam · Rangoli · Mandala
+          </p>
         </div>
 
-        <p className="text-xl md:text-2xl text-foreground/90 font-inter mb-4 drop-shadow-md">
-          Create Stunning Traditional Kolam & Rangoli Patterns
-        </p>
-
-        <p className="text-lg text-foreground/80 font-inter mb-8 max-w-2xl mx-auto leading-relaxed">
-          Harness the power of AI to generate intricate geometric designs
-          inspired by ancient Indian art forms. Preserve tradition while
-          embracing innovation.
-        </p>
-
-        <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
-          <Link to="/create">
-            <Button
-              size="xl"
-              className="bg-primary-foreground text-primary hover:bg-primary-foreground/75 font-semibold text-xl shadow-glow"
-            >
-              <Palette className="h-6 w-6 mr-2" />
-              Start Creating
-            </Button>
-          </Link>
-          <Link to="/gallery">
-            <Button
-              variant={"default"}
-              size="xl"
-              className="hover:bg-primary/75 text-lg"
-            >
-              <Download className="h-6 w-6 mr-2" />
-              View Gallery
-            </Button>
-          </Link>
-        </div>
-
-        {/* Stats */}
-        <div className="mt-16 grid grid-cols-3 gap-8 max-w-2xl mx-auto">
-          {[
-            {
-              title: "10+",
-              description: "Patterns Created",
-            },
-            {
-              title: "6",
-              description: "Design Styles",
-            },
-            {
-              title: "24/7",
-              description: "AI Generation",
-            },
-          ].map((item) => (
-            <div
-              key={item.title}
-              className="text-center bg-secondary/75 border-2 border-secondary rounded-md p-4"
-            >
-              <div className="text-3xl font-bold text-secondary-foreground">
-                {item.title}
-              </div>
-              <div className="text-secondary-foreground/80 text-sm">
-                {item.description}
-              </div>
-            </div>
-          ))}
+        <div className="relative flex flex-col items-center justify-center">
+          <DotGridMandala size="hero" className="text-glow" />
+          <p className="mt-6 max-w-xs text-center font-mono text-[10px] uppercase leading-relaxed tracking-[0.18em] text-paper/35">
+            Every pattern starts on a dot grid
+          </p>
         </div>
       </div>
     </section>

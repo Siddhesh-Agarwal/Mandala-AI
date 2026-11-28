@@ -1,155 +1,273 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
-import { Loader2 } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { ImageCard } from "@/components/ImageCard";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-} from "@/components/ui/form";
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { DeletePatternDialog } from "@/components/gallery/delete-pattern-dialog";
+import { PatternPreviewDialog } from "@/components/gallery/pattern-preview-dialog";
+import { VirtualizedGallery } from "@/components/gallery/virtualized-gallery";
+import { DotGridMandala } from "@/components/dot-grid-mandala";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { listImages } from "@/server/images.functions";
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Spinner } from "@/components/ui/spinner";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { deleteImage, listImages } from "@/server/images.functions";
 import type { GalleryFormValues, Image } from "@/types";
-import { galleryFormSchema } from "@/types";
+
+const DEFAULT_FILTER: GalleryFormValues = {
+  pattern: "all",
+  festiveModeOnly: "no",
+};
+
+const patternOptions = [
+  { value: "all", label: "All" },
+  { value: "kolam", label: "Kolam" },
+  { value: "rangoli", label: "Rangoli" },
+  { value: "mandala", label: "Mandala" },
+] as const;
 
 export const Route = createFileRoute("/gallery")({
   loader: ({ context }) =>
     context.queryClient.ensureQueryData({
-      queryKey: ["images", "all", "no"],
-      queryFn: () =>
-        listImages({ data: { pattern: "all", festiveModeOnly: "no" } }),
+      queryKey: ["images", DEFAULT_FILTER.pattern, DEFAULT_FILTER.festiveModeOnly],
+      queryFn: () => listImages({ data: DEFAULT_FILTER }),
     }),
-  errorComponent: ({ error }) => (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/10 to-accent/10 p-6">
-      <div className="max-w-6xl mx-auto text-center py-20">
-        <div className="text-destructive-foreground bg-destructive/75 border border-destructive py-4 px-6 rounded-lg text-base max-w-md mx-auto">
-          <p className="font-semibold mb-2">Failed to load images</p>
-          <p className="text-sm">
-            {error instanceof Error ? error.message : "Please try again later."}
-          </p>
-        </div>
-      </div>
-    </div>
+  errorComponent: ({ error, reset }) => (
+    <main className="mx-auto max-w-3xl px-5 py-20 sm:px-8">
+      <Alert
+        variant="destructive"
+        className="border-destructive/40 bg-ink-soft text-paper"
+      >
+        <AlertTitle>Couldn't load the gallery</AlertTitle>
+        <AlertDescription className="text-paper/60">
+          {error instanceof Error ? error.message : "Please try again."}
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3 flex"
+            onClick={() => reset()}
+          >
+            Try again
+          </Button>
+        </AlertDescription>
+      </Alert>
+    </main>
   ),
   component: GalleryPage,
 });
 
-async function fetchImages(values: GalleryFormValues): Promise<Image[]> {
-  return listImages({ data: values });
-}
-
 function GalleryPage() {
-  const form = useForm<GalleryFormValues>({
-    resolver: zodResolver(galleryFormSchema),
-    mode: "onChange",
-    defaultValues: {
-      pattern: "all",
-      festiveModeOnly: "no",
+  const [pattern, setPattern] =
+    useState<GalleryFormValues["pattern"]>(DEFAULT_FILTER.pattern);
+  const [festiveModeOnly, setFestiveModeOnly] =
+    useState<GalleryFormValues["festiveModeOnly"]>(
+      DEFAULT_FILTER.festiveModeOnly,
+    );
+  const [preview, setPreview] = useState<Image | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Image | null>(null);
+  const queryClient = useQueryClient();
+
+  const { data, error, status, isFetching, refetch } = useQuery({
+    queryKey: ["images", pattern, festiveModeOnly],
+    queryFn: () => listImages({ data: { pattern, festiveModeOnly } }),
+    placeholderData: keepPreviousData,
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteImage({ data: { id } }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["images"] });
+      toast.success("Pattern deleted.");
+      setDeleteTarget(null);
+    },
+    onError: (mutationError) => {
+      toast.error(
+        mutationError instanceof Error
+          ? mutationError.message
+          : "Could not delete the pattern.",
+      );
     },
   });
-  const formValues = form.watch();
-  const { data, error, status } = useQuery({
-    queryKey: ["images", formValues.pattern, formValues.festiveModeOnly],
-    queryFn: () => fetchImages(formValues),
-    enabled: true,
-  });
+
+  useEffect(() => {
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)")
+      .matches
+      ? "auto"
+      : "smooth";
+    window.scrollTo({ top: 0, behavior });
+  }, [pattern, festiveModeOnly]);
+
+  const images = data ?? [];
+  const total = images.length;
+
+  function clearFilters() {
+    setPattern(DEFAULT_FILTER.pattern);
+    setFestiveModeOnly(DEFAULT_FILTER.festiveModeOnly);
+  }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/10 to-accent/10 p-6">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="font-playfair text-4xl md:text-6xl font-bold text-center mb-6 bg-gradient-primary bg-clip-text text-transparent">
-          Pattern Gallery
-        </h1>
-        <p className="text-xl text-muted-foreground text-center max-w-2xl mx-auto mb-12">
-          Explore our collection of AI-generated Kolam and Rangoli patterns
-        </p>
-        <Form {...form}>
-          <form className="flex flex-col sm:flex-row gap-4 md:gap-6 items-center justify-center mb-12">
-            <FormField
-              name="pattern"
-              control={form.control}
-              render={({ field }) => (
-                <FormItem>
-                  <Select value={field.value} onValueChange={field.onChange}>
-                    <FormControl>
-                      <SelectTrigger className="w-40" aria-label="Pattern type">
-                        <SelectValue placeholder="Pattern type" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="all">Any Pattern</SelectItem>
-                      <SelectItem value="kolam">Kolam</SelectItem>
-                      <SelectItem value="rangoli">Rangoli</SelectItem>
-                      <SelectItem value="mandala">Mandala</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="festiveModeOnly"
-              render={({ field }) => (
-                <FormItem className="flex flex-row items-center space-x-2 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={field.value === "yes"}
-                      onCheckedChange={(value) =>
-                        field.onChange(value ? "yes" : "no")
-                      }
-                    />
-                  </FormControl>
-                  <FormLabel className="font-normal cursor-pointer">
-                    Festive Mode Only
-                  </FormLabel>
-                </FormItem>
-              )}
-            />
-          </form>
-        </Form>
-      </div>
-      {status === "pending" ? (
-        <div className="flex justify-center items-center py-20">
-          <Loader2 className="animate-spin" size={40} />
-          <span className="ml-2 text-muted-foreground">
-            Loading patterns...
-          </span>
-        </div>
-      ) : status === "error" ? (
-        <div className="text-center py-20">
-          <div className="text-destructive-foreground bg-destructive/75 border border-destructive py-4 px-6 rounded-lg text-base max-w-md mx-auto">
-            <p className="font-semibold mb-2">Failed to load images</p>
-            <p className="text-sm">
-              {error instanceof Error
-                ? error.message
-                : "Please try again later."}
+    <main className="min-h-screen bg-ink">
+      <div className="sticky top-16 z-30 border-y border-ink/10 bg-paper text-ink">
+        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+          <ToggleGroup
+            type="single"
+            value={pattern}
+            onValueChange={(value) => {
+              if (value) {
+                setPattern(value as GalleryFormValues["pattern"]);
+              }
+            }}
+            variant="outline"
+            spacing={2}
+            className="flex-wrap justify-start"
+            aria-label="Filter by tradition"
+          >
+            {patternOptions.map((option) => (
+              <ToggleGroupItem key={option.value} value={option.value}>
+                {option.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+
+          <div className="flex items-center justify-between gap-5 sm:justify-end">
+            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45">
+              {total} {total === 1 ? "pattern" : "patterns"}
+              {isFetching && <Spinner className="size-3 text-vermilion" />}
             </p>
+
+            <Field orientation="horizontal" className="w-auto">
+              <Switch
+                id="festive-only"
+                checked={festiveModeOnly === "yes"}
+                onCheckedChange={(checked) =>
+                  setFestiveModeOnly(checked ? "yes" : "no")
+                }
+              />
+              <FieldLabel
+                htmlFor="festive-only"
+                className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/60"
+              >
+                Festive only
+              </FieldLabel>
+            </Field>
           </div>
         </div>
-      ) : !data || data.length === 0 ? (
-        <div className="text-center py-20">
-          <p className="text-muted-foreground text-lg">
-            No patterns found matching your filters.
-          </p>
+      </div>
+
+      <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
+        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-marigold">
+              The collection
+            </p>
+            <h1 className="mt-3 font-display text-4xl text-paper sm:text-5xl">
+              Pattern gallery
+            </h1>
+          </div>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/create">Draw a new one</Link>
+          </Button>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6 lg:gap-8">
-          {data.map((image: Image) => (
-            <ImageCard image={image} key={image.id} />
-          ))}
-        </div>
-      )}
-    </div>
+
+        {status === "pending" ? (
+          <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+            {Array.from({ length: 8 }, (_, index) => (
+              <div
+                key={index}
+                className="overflow-hidden rounded-lg border border-paper/10 bg-ink-soft"
+              >
+                <Skeleton className="aspect-square rounded-none" />
+                <div className="flex items-center justify-between p-3">
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-3 w-12" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : status === "error" ? (
+          <Alert
+            variant="destructive"
+            className="border-destructive/40 bg-ink-soft text-paper"
+          >
+            <AlertTitle>Couldn't load the gallery</AlertTitle>
+            <AlertDescription className="text-paper/60">
+              {error instanceof Error ? error.message : "Please try again."}
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-3 flex"
+                onClick={() => refetch()}
+              >
+                Try again
+              </Button>
+            </AlertDescription>
+          </Alert>
+        ) : total === 0 ? (
+          <Empty className="border border-paper/15 bg-ink-soft">
+            <EmptyMedia>
+              <DotGridMandala size="compact" />
+            </EmptyMedia>
+            <EmptyHeader>
+              <EmptyTitle className="font-display text-3xl text-paper">
+                No patterns match these filters.
+              </EmptyTitle>
+              <EmptyDescription className="text-paper/55">
+                Try another tradition or turn off festive mode.
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button variant="outline" onClick={clearFilters}>
+                Clear filters
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <VirtualizedGallery
+            images={images}
+            onPreview={setPreview}
+            onDelete={setDeleteTarget}
+          />
+        )}
+      </div>
+
+      <PatternPreviewDialog
+        image={preview}
+        open={Boolean(preview)}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null);
+        }}
+        onDelete={() => {
+          setDeleteTarget(preview);
+          setPreview(null);
+        }}
+      />
+
+      <DeletePatternDialog
+        image={deleteTarget}
+        open={Boolean(deleteTarget)}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        onConfirm={() => {
+          if (deleteTarget) deleteMutation.mutate(deleteTarget.id);
+        }}
+        isPending={deleteMutation.isPending}
+      />
+    </main>
   );
 }

@@ -1,105 +1,157 @@
-import {
-  Brain,
-  Download,
-  Globe,
-  Heart,
-  type LucideProps,
-  Palette,
-  Zap,
-} from "lucide-react";
-import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "@tanstack/react-router";
+import { ArrowUpRight } from "lucide-react";
+import { PatternGlyph } from "@/components/pattern-glyph";
+import { Card } from "@/components/ui/card";
+import type { Pattern } from "@/lib/schemas";
 
-type Feature = {
-  icon: React.ForwardRefExoticComponent<
-    Omit<LucideProps, "ref"> & React.RefAttributes<SVGSVGElement>
-  >;
+const modes: Array<{
+  pattern: Pattern;
   title: string;
   description: string;
-};
-
-const features: Feature[] = [
+}> = [
   {
-    icon: Brain,
-    title: "AI-Powered Generation",
+    pattern: "kolam",
+    title: "Kolam",
     description:
-      "Advanced machine learning algorithms create authentic Kolam and Rangoli patterns with mathematical precision and artistic beauty.",
+      "A dot grid drawn in rice flour. Quiet, geometric, and symmetrical.",
   },
   {
-    icon: Palette,
-    title: "Customizable Colors",
+    pattern: "rangoli",
+    title: "Rangoli",
     description:
-      "Choose from traditional color palettes or create your own. Generate patterns in any color scheme to match your vision.",
+      "Color, petals, and lamps. Made for festival floors and doorways.",
   },
   {
-    icon: Download,
-    title: "High-Resolution Export",
+    pattern: "mandala",
+    title: "Mandala",
     description:
-      "Download your creations in multiple formats and resolutions, perfect for printing, digital display, or sharing.",
-  },
-  {
-    icon: Zap,
-    title: "Instant Generation",
-    description:
-      "Create stunning patterns in seconds. No artistic skills required - just describe your vision and watch it come to life.",
-  },
-  {
-    icon: Globe,
-    title: "Cultural Authenticity",
-    description:
-      "Our AI is trained on thousands of traditional patterns, ensuring cultural accuracy and respect for ancient art forms.",
-  },
-  {
-    icon: Heart,
-    title: "Preserve Tradition",
-    description:
-      "Help keep traditional art forms alive by creating modern interpretations of classical Kolam and Rangoli designs.",
+      "Radial symmetry that keeps unfolding, from the center to the edge.",
   },
 ];
 
-function FeatureCard({ feature }: { feature: Feature }) {
-  return (
-    <Card
-      key={feature.title}
-      className="bg-gradient-card border-border/50 shadow-card hover:shadow-glow transition-all duration-300 hover:-translate-y-1"
-    >
-      <CardContent className="p-8">
-        <div className="flex items-center mb-4">
-          <div className="h-12 w-12 bg-primary rounded-lg flex items-center justify-center mr-4 shadow-mandala">
-            <feature.icon className="h-6 w-6 text-primary-foreground" />
-          </div>
-          <h3 className="font-playfair text-xl font-semibold text-foreground">
-            {feature.title}
-          </h3>
-        </div>
-        <p className="text-muted-foreground font-inter leading-relaxed">
-          {feature.description}
-        </p>
-      </CardContent>
-    </Card>
-  );
-}
+const steps = [
+  {
+    title: "Pick a tradition",
+    description:
+      "Kolam, Rangoli, or Mandala. Each starts from a different geometry.",
+  },
+  {
+    title: "Set the mood",
+    description:
+      "Festive mode adds lamps and flowers to the prompt. Leave it off for a quieter drawing.",
+  },
+  {
+    title: "Generate",
+    description:
+      "Workers AI draws two square patterns and saves both to the gallery.",
+  },
+];
+
+const notes = [
+  {
+    title: "Square JPEGs",
+    description: "1024 × 1024, ready to download and print.",
+  },
+  {
+    title: "Saved automatically",
+    description: "Every generation lands in the gallery.",
+  },
+  {
+    title: "No sign-up",
+    description: "Open the studio and draw.",
+  },
+];
 
 export function Features() {
   return (
-    <section className="py-24 bg-background" id={"features"}>
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-16">
-          <h2 className="font-playfair text-4xl md:text-5xl font-bold text-foreground mb-6">
-            Why Choose MandalaAI?
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto font-inter">
-            Experience the perfect blend of ancient wisdom and modern
-            technology. Create beautiful, meaningful patterns that honor
-            tradition while embracing innovation.
-          </p>
-        </div>
+    <>
+      <section className="border-b border-paper/10 py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-marigold">
+                Three traditions
+              </p>
+              <h2 className="mt-4 font-display text-4xl text-paper sm:text-5xl">
+                One studio. Three ways to draw.
+              </h2>
+            </div>
+            <p className="max-w-sm text-paper/55">
+              Choose the tradition. The AI handles the geometry.
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features.map((feature) => (
-            <FeatureCard feature={feature} key={feature.title} />
-          ))}
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {modes.map((mode) => (
+              <Card
+                key={mode.pattern}
+                className="group gap-0 bg-paper p-6 transition-transform duration-200 hover:-translate-y-1"
+              >
+                <div className="flex items-start justify-between gap-4">
+                  <PatternGlyph
+                    pattern={mode.pattern}
+                    className="size-16 text-vermilion"
+                  />
+                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/35">
+                    {mode.pattern}
+                  </span>
+                </div>
+                <h3 className="mt-8 font-display text-3xl text-ink">
+                  {mode.title}
+                </h3>
+                <p className="mt-2 text-ink/60">{mode.description}</p>
+                <Link
+                  to="/create"
+                  search={{ pattern: mode.pattern }}
+                  className="mt-6 inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.18em] text-vermilion transition-colors hover:text-vermilion-dark"
+                >
+                  Draw one
+                  <ArrowUpRight data-icon="inline-end" className="size-3" />
+                </Link>
+              </Card>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section className="py-20">
+        <div className="mx-auto max-w-7xl px-5 sm:px-8">
+          <p className="font-mono text-[11px] uppercase tracking-[0.26em] text-marigold">
+            How it works
+          </p>
+          <h2 className="mt-4 font-display text-4xl text-paper sm:text-5xl">
+            Three steps to the floor.
+          </h2>
+
+          <div className="mt-10 grid gap-8 md:grid-cols-3">
+            {steps.map((step, index) => (
+              <div
+                key={step.title}
+                className="border-t border-paper/15 pt-5"
+              >
+                <span className="font-mono text-xs text-marigold">
+                  0{index + 1}
+                </span>
+                <h3 className="mt-4 text-xl font-medium text-paper">
+                  {step.title}
+                </h3>
+                <p className="mt-2 text-paper/55">{step.description}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-16 grid gap-6 border-t border-paper/10 pt-6 sm:grid-cols-3">
+            {notes.map((note) => (
+              <div key={note.title}>
+                <h4 className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/35">
+                  {note.title}
+                </h4>
+                <p className="mt-1 text-sm text-paper/65">{note.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

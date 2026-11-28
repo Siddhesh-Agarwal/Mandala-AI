@@ -9,6 +9,7 @@ import {
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
 import { NotFound } from "@/components/NotFound";
+import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import appCss from "@/styles.css?url";
@@ -20,7 +21,13 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-      { title: "Mandala.AI" },
+      { title: "Mandala.AI — Kolam, Rangoli, and Mandala patterns" },
+      {
+        name: "description",
+        content:
+          "Generate Kolam, Rangoli, and Mandala patterns with Workers AI. Pick a tradition, set the mood, and save the result to your gallery.",
+      },
+      { name: "theme-color", content: "#12131C" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/vite.svg" },
@@ -49,11 +56,14 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="min-h-screen bg-ink text-paper">
         <TooltipProvider>
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <div className="flex-1">{children}</div>
+            <Footer />
+          </div>
           <Toaster richColors />
-          {children}
-          <Footer />
         </TooltipProvider>
         <Scripts />
       </body>
