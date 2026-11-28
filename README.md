@@ -9,7 +9,7 @@ data layer all deploy together as one Cloudflare Worker.
 - [TanStack Start](https://tanstack.com/start), Router, and Query
 - React 19, Tailwind CSS 4, shadcn/ui
 - [Drizzle ORM](https://orm.drizzle.team/) on Cloudflare D1
-- Cloudflare R2 for images and Workers AI (`@cf/black-forest-labs/flux-1-schnell`)
+- Cloudflare R2 for images and Workers AI (`@cf/black-forest-labs/flux-2-klein-9b`)
 - Vite 8 and Wrangler 4
 - pnpm 12 and [Biome](https://biomejs.dev/) for tooling
 

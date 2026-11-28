@@ -2,6 +2,31 @@ import { env } from "cloudflare:workers";
 import type { Pattern } from "@/lib/schemas";
 import { putImage } from "./storage.server";
 
+const MODEL = "@cf/black-forest-labs/flux-2-klein-9b";
+const IMAGE_EDGE = 1024;
+
+/**
+ * FLUX.2 accepts multipart form data even when only a prompt is sent. Passing
+ * the form through a Response serializes it and produces the boundary that the
+ * Content-Type header needs.
+ */
+function buildRequest(prompt: string) {
+  const form = new FormData();
+  form.append("prompt", prompt);
+  form.append("width", String(IMAGE_EDGE));
+  form.append("height", String(IMAGE_EDGE));
+
+  const { body, headers } = new Response(form);
+  if (!body) throw new Error("Could not serialize the image request.");
+
+  return {
+    multipart: {
+      body,
+      contentType: headers.get("content-type") ?? "multipart/form-data",
+    },
+  };
+}
+
 function getPrompt(pattern: Pattern, festiveMode: boolean): string {
   if (pattern === "kolam") {
     if (festiveMode) {
@@ -28,9 +53,7 @@ export async function generateImage(
 ): Promise<string[]> {
   const prompt = getPrompt(pattern, festiveMode);
   const responses = await Promise.all(
-    Array.from({ length: numImages }, () =>
-      env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt }),
-    ),
+    Array.from({ length: numImages }, () => env.AI.run(MODEL, buildRequest(prompt))),
   );
 
   const urls = await Promise.all(responses.map((response) => putImage(response.image)));
