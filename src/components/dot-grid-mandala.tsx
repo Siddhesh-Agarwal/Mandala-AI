@@ -48,7 +48,7 @@ export function DotGridMandala({ size = "hero", className }: DotGridMandalaProps
         </radialGradient>
       </defs>
 
-      <circle r="24" fill="url(#mandala-glow)" className="mandala-glow" />
+      <circle r="24" fill="url(#mandala-glow)" />
 
       <g fill="none" strokeLinecap="round">
         <circle
@@ -87,7 +87,7 @@ export function DotGridMandala({ size = "hero", className }: DotGridMandalaProps
         />
       </g>
 
-      <g className="mandala-rotate">
+      <g>
         <g fill="none" stroke="var(--vermilion)" strokeOpacity="0.55">
           {petals.map((angle) => (
             <path

@@ -11,7 +11,7 @@
   "secrets": {
     "required": ["TURNSTILE_SECRET"]
   },
-  "r2_buckets": [{ "binding": "R2", "bucket_name": "mandala-ai", "remote": true, }],
+  "r2_buckets": [{ "binding": "R2", "bucket_name": "mandala-ai", "remote": true }],
   "d1_databases": [
     {
       "binding": "DB",

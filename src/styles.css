@@ -17,6 +17,8 @@
   --marigold: #f0a93b;
   --peacock: #1e7a70;
   --mist: #a7a4b4;
+  --paper-muted: color-mix(in oklab, var(--paper) 62%, var(--ink));
+  --ink-muted: color-mix(in oklab, var(--ink) 68%, var(--paper));
   --radius: 0.5rem;
 
   --font-display: "Rozha One", ui-serif, Georgia, serif;
@@ -24,11 +26,8 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 
   --shadow-card:
-    0 1px 0 color-mix(in oklab, var(--paper) 12%, transparent),
-    0 18px 40px -28px rgb(0 0 0 / 0.65);
-  --shadow-glow:
-    0 0 0 1px color-mix(in oklab, var(--marigold) 28%, transparent),
-    0 18px 60px -20px color-mix(in oklab, var(--marigold) 42%, transparent);
+    0 1px 0 rgb(255 255 255 / 0.04),
+    0 18px 40px -30px rgb(0 0 0 / 0.5);
 }
 
 @theme inline {
@@ -41,6 +40,8 @@
   --color-marigold: var(--marigold);
   --color-peacock: var(--peacock);
   --color-mist: var(--mist);
+  --color-paper-muted: var(--paper-muted);
+  --color-ink-muted: var(--ink-muted);
 
   --font-display: var(--font-display);
   --font-sans: var(--font-sans);
@@ -52,7 +53,6 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --shadow-card: var(--shadow-card);
-  --shadow-glow: var(--shadow-glow);
 
   --color-background: var(--ink);
   --color-foreground: var(--paper);
@@ -122,10 +122,6 @@
     );
     background-size: 18px 18px;
   }
-
-  .text-glow {
-    text-shadow: 0 0 36px color-mix(in oklab, var(--marigold) 40%, transparent);
-  }
 }
 
 @keyframes mandala-draw {
@@ -145,22 +141,6 @@
   }
 }
 
-@keyframes mandala-glow {
-  0%,
-  100% {
-    opacity: 0.35;
-  }
-  50% {
-    opacity: 0.7;
-  }
-}
-
-@keyframes mandala-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 .mandala-ring {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
@@ -172,15 +152,6 @@
   transform-box: fill-box;
   transform-origin: center;
   animation: mandala-dot 0.5s ease-out forwards;
-}
-
-.mandala-glow {
-  animation: mandala-glow 6s ease-in-out infinite;
-}
-
-.mandala-rotate {
-  transform-origin: center;
-  animation: mandala-rotate 120s linear infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -201,10 +172,5 @@
   .mandala-dot {
     animation: none !important;
     opacity: 1;
-  }
-
-  .mandala-glow,
-  .mandala-rotate {
-    animation: none !important;
   }
 }

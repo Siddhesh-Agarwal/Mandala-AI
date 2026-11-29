@@ -11,13 +11,13 @@ export function Footer() {
               AI
             </span>
           </div>
-          <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper/55">
+          <p className="mt-3 max-w-sm text-sm leading-relaxed text-paper-muted">
             Kolam, Rangoli, and Mandala patterns, drawn with Workers AI and kept in your
             gallery.
           </p>
         </div>
 
-        <nav className="flex flex-wrap gap-x-8 gap-y-3 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/45">
+        <nav className="flex flex-wrap gap-x-8 gap-y-3 text-sm text-paper-muted">
           <Link to="/create" className="transition-colors hover:text-paper">
             Create
           </Link>
@@ -36,8 +36,8 @@ export function Footer() {
       </div>
 
       <div className="border-t border-paper/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-5 font-mono text-[10px] uppercase tracking-[0.16em] text-paper/30 sm:flex-row sm:items-center sm:justify-between sm:px-8">
-          <span>Kolam · Rangoli · Mandala / Workers AI on Cloudflare</span>
+        <div className="mx-auto flex max-w-7xl flex-col gap-1 px-5 py-5 text-xs text-paper-muted sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <span>Kolam, Rangoli, Mandala. Workers AI on Cloudflare.</span>
           <span>© 2026 Centille</span>
         </div>
       </div>

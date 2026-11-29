@@ -14,7 +14,7 @@ type PatternCardProps = {
 
 export function PatternCard({ image, onPreview, onDelete }: PatternCardProps) {
   return (
-    <Card className="group gap-0 overflow-hidden p-0 transition-transform duration-200 hover:-translate-y-1">
+    <Card className="group gap-0 overflow-hidden p-0">
       <div className="relative aspect-square overflow-hidden bg-ink">
         <img
           src={image.url}
@@ -83,24 +83,12 @@ export function PatternCard({ image, onPreview, onDelete }: PatternCardProps) {
 
       <CardFooter className="flex items-center justify-between gap-2 px-4 py-3">
         <div className="flex flex-wrap items-center gap-2">
-          <Badge
-            variant="paper"
-            className="font-mono text-[10px] uppercase tracking-[0.18em]"
-          >
-            {image.pattern}
-          </Badge>
-          {image.festiveMode && (
-            <Badge
-              variant="festive"
-              className="font-mono text-[10px] uppercase tracking-[0.18em]"
-            >
-              Festive
-            </Badge>
-          )}
+          <Badge variant="paper">{image.pattern}</Badge>
+          {image.festiveMode && <Badge variant="festive">Festive</Badge>}
         </div>
         <time
           dateTime={image.createdAt}
-          className="shrink-0 font-mono text-[10px] text-ink/45"
+          className="shrink-0 font-mono text-[10px] text-ink-muted"
         >
           {relativeTime(image.createdAt)}
         </time>

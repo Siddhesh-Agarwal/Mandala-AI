@@ -21,7 +21,7 @@ export const Route = createRootRouteWithContext<{
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1.0" },
-      { title: "Mandala.AI — Kolam, Rangoli, and Mandala patterns" },
+      { title: "Mandala.AI: Kolam, Rangoli, and Mandala patterns" },
       {
         name: "description",
         content:

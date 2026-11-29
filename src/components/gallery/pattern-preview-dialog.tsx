@@ -42,18 +42,9 @@ export function PatternPreviewDialog({
 
           <div className="flex flex-col gap-4 border-t border-paper/10 p-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="font-mono text-[9px] uppercase tracking-[0.18em]">
-                {image.pattern}
-              </Badge>
-              {image.festiveMode && (
-                <Badge
-                  variant="secondary"
-                  className="font-mono text-[9px] uppercase tracking-[0.18em]"
-                >
-                  Festive
-                </Badge>
-              )}
-              <span className="font-mono text-[10px] text-paper/40">
+              <Badge>{image.pattern}</Badge>
+              {image.festiveMode && <Badge variant="secondary">Festive</Badge>}
+              <span className="font-mono text-[10px] text-paper-muted">
                 {relativeTime(image.createdAt)}
               </span>
             </div>

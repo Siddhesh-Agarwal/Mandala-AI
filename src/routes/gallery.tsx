@@ -123,7 +123,7 @@ function GalleryPage() {
 
   return (
     <main className="min-h-screen bg-ink">
-      <div className="sticky top-16 z-30 border-y border-ink/10 bg-paper text-ink">
+      <div className="sticky top-16 z-30 border-y border-paper/10 bg-ink-soft">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <ToggleGroup
             type="single"
@@ -140,14 +140,18 @@ function GalleryPage() {
             aria-label="Filter by tradition"
           >
             {patternOptions.map((option) => (
-              <ToggleGroupItem key={option.value} value={option.value}>
+              <ToggleGroupItem
+                key={option.value}
+                value={option.value}
+                className="border-paper/20 text-paper-muted hover:bg-paper/5 hover:text-paper"
+              >
                 {option.label}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
 
           <div className="flex items-center justify-between gap-5 sm:justify-end">
-            <p className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-ink/45">
+            <p className="flex items-center gap-2 font-mono text-[11px] text-paper-muted">
               {total} {total === 1 ? "pattern" : "patterns"}
               {isFetching && <Spinner className="size-3 text-vermilion" />}
             </p>
@@ -160,11 +164,9 @@ function GalleryPage() {
                   setFestiveModeOnly(checked ? "yes" : "no");
                   scrollToTop();
                 }}
+                className="data-[state=unchecked]:bg-paper/25"
               />
-              <FieldLabel
-                htmlFor="festive-only"
-                className="font-mono text-[10px] uppercase tracking-[0.18em] text-ink/60"
-              >
+              <FieldLabel htmlFor="festive-only" className="text-sm text-paper-muted">
                 Festive only
               </FieldLabel>
             </Field>
@@ -173,17 +175,12 @@ function GalleryPage() {
       </div>
 
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
-        <div className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-marigold">
-              The collection
-            </p>
-            <h1 className="mt-3 font-display text-4xl text-paper sm:text-5xl">
-              Pattern gallery
-            </h1>
-          </div>
+        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <h1 className="font-display text-4xl text-paper sm:text-5xl">
+            Pattern gallery
+          </h1>
           <Button asChild variant="outline" size="sm">
-            <Link to="/create">Draw a new one</Link>
+            <Link to="/create">Start creating</Link>
           </Button>
         </div>
 

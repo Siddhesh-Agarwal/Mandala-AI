@@ -96,20 +96,17 @@ function CreatePage() {
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-paper/45 transition-colors hover:text-paper"
+          className="inline-flex items-center gap-2 text-sm text-paper-muted transition-colors hover:text-paper"
         >
           <ArrowLeft data-icon="inline-start" />
           Back to the studio
         </Link>
 
         <div className="mt-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-marigold">
-            The studio
-          </p>
-          <h1 className="mt-3 font-display text-4xl text-paper sm:text-5xl">
+          <h1 className="font-display text-4xl text-paper sm:text-5xl">
             Draw a pattern.
           </h1>
-          <p className="mt-3 max-w-xl text-paper/55">
+          <p className="mt-3 max-w-xl text-paper-muted">
             Two decisions. Workers AI draws two square patterns and saves both to the
             gallery.
           </p>
@@ -119,7 +116,7 @@ function CreatePage() {
           <Card className="h-fit gap-0 bg-paper p-6">
             <CardHeader className="px-0">
               <h2 className="font-display text-3xl text-ink">Recipe</h2>
-              <p className="mt-1 text-sm text-ink/55">
+              <p className="mt-1 text-sm text-ink-muted">
                 Pick a tradition and set the mood.
               </p>
             </CardHeader>
@@ -134,7 +131,7 @@ function CreatePage() {
               >
                 <FieldGroup>
                   <FieldSet>
-                    <FieldLegend className="font-mono text-[10px] uppercase tracking-[0.2em] text-ink/50">
+                    <FieldLegend className="text-sm font-medium text-ink">
                       Tradition
                     </FieldLegend>
                     <ToggleGroup
@@ -175,7 +172,7 @@ function CreatePage() {
                         <FieldLabel htmlFor="festive-mode" className="text-ink">
                           Festive mode
                         </FieldLabel>
-                        <FieldDescription className="text-ink/55">
+                        <FieldDescription className="text-ink-muted">
                           Adds lamps and flowers to the prompt.
                         </FieldDescription>
                       </div>
@@ -198,7 +195,7 @@ function CreatePage() {
                       theme="light"
                       onToken={setTurnstileToken}
                     />
-                    <FieldDescription className="text-ink/55">
+                    <FieldDescription className="text-ink-muted">
                       Protected by Cloudflare Turnstile.
                     </FieldDescription>
                   </Field>
@@ -232,10 +229,8 @@ function CreatePage() {
             />
 
             <div className="relative flex items-center justify-between gap-4">
-              <h2 className="font-mono text-[10px] uppercase tracking-[0.2em] text-paper/45">
-                Canvas
-              </h2>
-              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-paper/35">
+              <h2 className="text-sm font-medium text-paper-muted">Canvas</h2>
+              <span className="font-mono text-[11px] text-paper-muted">
                 {generate.isPending
                   ? "Drawing"
                   : images.length > 0
@@ -292,7 +287,7 @@ function CreatePage() {
                     <EmptyTitle className="font-display text-3xl text-paper">
                       The canvas is empty.
                     </EmptyTitle>
-                    <EmptyDescription className="text-paper/55">
+                    <EmptyDescription className="text-paper-muted">
                       Pick a tradition and generate your first pattern.
                     </EmptyDescription>
                   </EmptyHeader>
