@@ -14,8 +14,9 @@
   --paper-soft: #e7dfcc;
   --vermilion: #c8402a;
   --vermilion-dark: #a93220;
+  --vermilion-deep: #8f2a1b;
   --marigold: #f0a93b;
-  --peacock: #1e7a70;
+  --peacock: #1a6f65;
   --mist: #a7a4b4;
   --paper-muted: color-mix(in oklab, var(--paper) 62%, var(--ink));
   --ink-muted: color-mix(in oklab, var(--ink) 68%, var(--paper));
@@ -37,6 +38,7 @@
   --color-paper-soft: var(--paper-soft);
   --color-vermilion: var(--vermilion);
   --color-vermilion-dark: var(--vermilion-dark);
+  --color-vermilion-deep: var(--vermilion-deep);
   --color-marigold: var(--marigold);
   --color-peacock: var(--peacock);
   --color-mist: var(--mist);
@@ -60,7 +62,7 @@
   --color-card-foreground: var(--ink);
   --color-popover: var(--paper);
   --color-popover-foreground: var(--ink);
-  --color-primary: var(--vermilion);
+  --color-primary: var(--vermilion-dark);
   --color-primary-foreground: var(--paper);
   --color-secondary: var(--peacock);
   --color-secondary-foreground: var(--paper);

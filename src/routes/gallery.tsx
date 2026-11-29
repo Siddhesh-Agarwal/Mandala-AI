@@ -122,7 +122,7 @@ function GalleryPage() {
   }
 
   return (
-    <main className="min-h-screen bg-ink">
+    <main className="min-h-[100dvh] bg-ink">
       <div className="sticky top-16 z-30 border-y border-paper/10 bg-ink-soft">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-4 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
           <ToggleGroup
@@ -220,7 +220,7 @@ function GalleryPage() {
         ) : total === 0 ? (
           <Empty className="border border-paper/15 bg-ink-soft">
             <EmptyMedia>
-              <DotGridMandala size="compact" />
+              <DotGridMandala />
             </EmptyMedia>
             <EmptyHeader>
               <EmptyTitle className="font-display text-3xl text-paper">

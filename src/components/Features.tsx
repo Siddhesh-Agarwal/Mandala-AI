@@ -65,13 +65,11 @@ export function Features() {
                   to="/create"
                   search={{ pattern: tradition.pattern }}
                   className={cn(
-                    "group relative block overflow-hidden rounded-lg border border-paper/10 bg-ink-soft",
-                    "aspect-[4/3] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold",
-                    isFeature
-                      ? "sm:col-span-2 lg:col-span-6 lg:aspect-[5/4]"
-                      : "lg:col-span-3 lg:aspect-[3/4]",
-                    index === 1 && "lg:mt-12",
-                    index === 2 && "lg:mt-24",
+                    "group relative block overflow-hidden rounded-lg border border-paper/10 bg-ink",
+                    "aspect-square focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold",
+                    isFeature ? "sm:col-span-2 lg:col-span-6" : "lg:col-span-3",
+                    index === 1 && "lg:mt-16",
+                    index === 2 && "lg:mt-32",
                   )}
                 >
                   <img

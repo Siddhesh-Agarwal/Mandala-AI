@@ -214,8 +214,55 @@ function mandala() {
   save("mandala", svg("mandala", parts.join("\n  "), "#1b1a22", "#101118"));
 }
 
+/* ---------------------------------------------------------------- hero */
+
+function hero() {
+  const parts = [];
+  const colors = [VERMILION, MARIGOLD, PEACOCK];
+
+  parts.push(
+    `<circle cx="${C}" cy="${C}" r="566" fill="none" stroke="${PAPER}" stroke-opacity="0.12" stroke-width="2"/>`,
+    `<circle cx="${C}" cy="${C}" r="526" fill="none" stroke="${MARIGOLD}" stroke-opacity="0.24" stroke-width="1.6"/>`,
+    `<circle cx="${C}" cy="${C}" r="358" fill="none" stroke="${PAPER}" stroke-opacity="0.14" stroke-width="1.6"/>`,
+  );
+
+  for (let index = 0; index < 36; index += 1) {
+    parts.push(
+      `<circle cx="${C}" cy="${C - 386}" r="4.4" fill="${MARIGOLD}" fill-opacity="0.55" transform="rotate(${index * 10} ${C} ${C})"/>`,
+    );
+  }
+
+  for (let index = 0; index < 36; index += 1) {
+    parts.push(
+      `<line x1="${C}" y1="${C - 348}" x2="${C}" y2="${C - 302}" stroke="${MARIGOLD}" stroke-opacity="0.32" stroke-width="2" transform="rotate(${index * 10} ${C} ${C})"/>`,
+    );
+  }
+
+  for (let index = 0; index < 24; index += 1) {
+    parts.push(
+      `<path d="M${C} ${C - 250} C618 ${C - 285} 618 ${C - 315} ${C} ${C - 340} C582 ${C - 315} 582 ${C - 285} ${C} ${C - 250} Z" fill="none" stroke="${VERMILION}" stroke-opacity="0.8" stroke-width="2.6" transform="rotate(${index * 15} ${C} ${C})"/>`,
+    );
+  }
+
+  for (let index = 0; index < 12; index += 1) {
+    parts.push(
+      `<path d="M${C} ${C - 60} C648 ${C - 120} 648 ${C - 170} ${C} ${C - 210} C552 ${C - 170} 552 ${C - 120} ${C} ${C - 60} Z" fill="${colors[index % 3]}" fill-opacity="0.82" stroke="${PAPER}" stroke-opacity="0.2" stroke-width="2" transform="rotate(${index * 30} ${C} ${C})"/>`,
+    );
+  }
+
+  parts.push(
+    `<circle cx="${C}" cy="${C}" r="112" fill="${VERMILION}" fill-opacity="0.92"/>`,
+    `<circle cx="${C}" cy="${C}" r="74" fill="${MARIGOLD}" fill-opacity="0.92"/>`,
+    `<circle cx="${C}" cy="${C}" r="26" fill="${PAPER}" fill-opacity="0.92"/>`,
+    `<circle cx="${C}" cy="${C}" r="10" fill="${VERMILION}" fill-opacity="0.95"/>`,
+  );
+
+  save("hero", svg("hero", parts.join("\n  "), "#221a1c", "#101118"));
+}
+
 mkdirSync(new URL("../public/patterns/", import.meta.url), { recursive: true });
 kolam();
 rangoli();
 mandala();
+hero();
 console.log("Wrote public/patterns/{kolam,rangoli,mandala}.svg");

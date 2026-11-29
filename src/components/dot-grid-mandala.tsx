@@ -1,7 +1,6 @@
 import { cn } from "@/lib/utils";
 
 type DotGridMandalaProps = {
-  size?: "hero" | "compact";
   className?: string;
 };
 
@@ -32,24 +31,13 @@ const dots = Array.from({ length: 9 }, (_, row) =>
 
 const petals = Array.from({ length: 8 }, (_, index) => index * 45);
 
-export function DotGridMandala({ size = "hero", className }: DotGridMandalaProps) {
+export function DotGridMandala({ className }: DotGridMandalaProps) {
   return (
     <svg
       viewBox="-110 -110 220 220"
-      role="img"
-      aria-label="A dot-grid mandala drawn in concentric rings"
-      className={cn(size === "hero" ? "w-full max-w-[520px]" : "size-28", className)}
+      aria-hidden="true"
+      className={cn("size-28", className)}
     >
-      <defs>
-        <radialGradient id="mandala-glow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="var(--marigold)" stopOpacity="0.55" />
-          <stop offset="55%" stopColor="var(--vermilion)" stopOpacity="0.16" />
-          <stop offset="100%" stopColor="var(--vermilion)" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <circle r="24" fill="url(#mandala-glow)" />
-
       <g fill="none" strokeLinecap="round">
         <circle
           r="34"

@@ -15,7 +15,7 @@ export function NotFound() {
     <main className="flex min-h-[70vh] items-center justify-center px-5 py-20">
       <Empty className="border border-paper/15 bg-ink-soft">
         <EmptyMedia>
-          <DotGridMandala size="compact" />
+          <DotGridMandala />
         </EmptyMedia>
         <EmptyHeader>
           <EmptyTitle className="font-display text-3xl text-paper">

@@ -39,8 +39,8 @@ export function Hero() {
         <figure className="relative mx-auto w-full max-w-[520px]">
           <div className="rounded-xl border border-paper/10 bg-paper/5 p-2">
             <img
-              src="/patterns/mandala.svg"
-              alt="A fine-line vermilion and marigold mandala on charcoal paper"
+              src="/patterns/hero.svg"
+              alt="A rangoli flower ringed by mandala petals and kolam dots on a dark ground"
               width={1200}
               height={1200}
               fetchPriority="high"

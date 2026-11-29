@@ -11,7 +11,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link to="/" aria-label="Mandala AI home" className="flex items-baseline gap-2">
           <span className="font-display text-2xl leading-none text-paper">Mandala</span>
-          <span className="font-mono text-[10px] tracking-[0.28em] text-marigold">
+          <span className="font-sans text-[10px] uppercase tracking-[0.28em] text-marigold">
             AI
           </span>
         </Link>
@@ -21,8 +21,9 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className="rounded-md px-3 py-2 text-sm text-paper-muted transition-colors hover:bg-paper/5 hover:text-paper"
+              className="rounded-md px-3 py-2 text-sm transition-colors hover:bg-paper/5 hover:text-paper"
               activeProps={{ className: "text-paper" }}
+              inactiveProps={{ className: "text-paper-muted" }}
             >
               {item.label}
             </Link>

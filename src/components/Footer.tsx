@@ -7,7 +7,7 @@ export function Footer() {
         <div>
           <div className="flex items-baseline gap-2">
             <span className="font-display text-3xl text-paper">Mandala</span>
-            <span className="font-mono text-[10px] tracking-[0.28em] text-marigold">
+            <span className="font-sans text-[10px] uppercase tracking-[0.28em] text-marigold">
               AI
             </span>
           </div>

@@ -92,7 +92,7 @@ function CreatePage() {
   });
 
   return (
-    <main className="min-h-screen bg-ink">
+    <main className="min-h-[100dvh] bg-ink">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <Link
           to="/"
@@ -281,7 +281,7 @@ function CreatePage() {
               ) : (
                 <Empty className="border border-paper/15">
                   <EmptyMedia>
-                    <DotGridMandala size="compact" />
+                    <DotGridMandala />
                   </EmptyMedia>
                   <EmptyHeader>
                     <EmptyTitle className="font-display text-3xl text-paper">
