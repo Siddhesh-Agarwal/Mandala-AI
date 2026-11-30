@@ -36,7 +36,7 @@ export function Hero() {
           </div>
         </div>
 
-        <figure className="relative mx-auto w-full max-w-[520px]">
+        <figure className="relative mx-auto w-full max-w-130">
           <div className="rounded-xl border border-paper/10 bg-paper/5 p-2">
             <img
               src="/patterns/hero.svg"

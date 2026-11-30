@@ -92,7 +92,7 @@ function CreatePage() {
   });
 
   return (
-    <main className="min-h-[100dvh] bg-ink">
+    <main className="min-h-dvh bg-ink">
       <div className="mx-auto max-w-7xl px-5 py-10 sm:px-8">
         <Link
           to="/"
@@ -219,7 +219,7 @@ function CreatePage() {
           </Card>
 
           <section
-            className="relative min-h-[440px] overflow-hidden rounded-lg border border-paper/15 bg-ink-soft p-5 sm:p-6"
+            className="relative min-h-110 overflow-hidden rounded-lg border border-paper/15 bg-ink-soft p-5 sm:p-6"
             aria-live="polite"
             aria-busy={generate.isPending}
           >

@@ -26,7 +26,7 @@ export function PatternPreviewDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       {image && (
-        <DialogContent className="max-w-3xl gap-0 overflow-hidden border-paper/15 bg-ink p-0 text-paper">
+        <DialogContent className="max-w-3xl gap-0 overflow-hidden border border-paper/15 bg-ink p-0 text-paper">
           <DialogTitle className="sr-only">{image.pattern} pattern preview</DialogTitle>
           <DialogDescription className="sr-only">
             A larger preview of a generated {image.pattern} pattern.

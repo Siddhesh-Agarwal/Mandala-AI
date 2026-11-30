@@ -156,6 +156,6 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
       };
     }, [action, theme, size]);
 
-    return <div ref={containerRef} className={cn("min-h-[65px]", className)} />;
+    return <div ref={containerRef} className={cn("min-h-16.25", className)} />;
   },
 );

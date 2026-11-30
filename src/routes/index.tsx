@@ -6,7 +6,7 @@ export const Route = createFileRoute("/")({ component: HomePage });
 
 function HomePage() {
   return (
-    <main className="min-h-[100dvh]">
+    <main className="min-h-dvh">
       <Hero />
       <Features />
     </main>

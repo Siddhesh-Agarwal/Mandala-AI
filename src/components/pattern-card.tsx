@@ -30,7 +30,7 @@ export function PatternCard({ image, onPreview, onDelete }: PatternCardProps) {
           className="absolute inset-0 z-10 cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-marigold focus-visible:ring-inset"
           aria-label={`Preview ${image.pattern} pattern`}
         >
-          <span className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink/55 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+          <span className="pointer-events-none absolute inset-0 bg-linear-to-t from-ink/55 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
         </button>
 
         <div className="absolute right-3 bottom-3 z-20 flex gap-2 opacity-100 transition-opacity duration-200 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">

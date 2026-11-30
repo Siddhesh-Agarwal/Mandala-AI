@@ -56,9 +56,9 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
       <head>
         <HeadContent />
       </head>
-      <body className="min-h-[100dvh] bg-ink text-paper">
+      <body className="min-h-dvh bg-ink text-paper">
         <TooltipProvider>
-          <div className="flex min-h-[100dvh] flex-col">
+          <div className="flex min-h-dvh flex-col">
             <SiteHeader />
             <div className="flex-1">{children}</div>
             <Footer />
