@@ -13,6 +13,9 @@ import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import appCss from "@/styles.css?url";
+import '@fontsource/ibm-plex-mono'
+import '@fontsource/rozha-one';
+import '@fontsource/yantramanav'
 
 export const Route = createRootRouteWithContext<{
   queryClient: QueryClient;

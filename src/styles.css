@@ -1,11 +1,5 @@
 @import "tailwindcss";
 @import "tw-animate-css";
-@import "@fontsource/rozha-one/latin-400.css";
-@import "@fontsource/yantramanav/latin-400.css";
-@import "@fontsource/yantramanav/latin-500.css";
-@import "@fontsource/yantramanav/latin-700.css";
-@import "@fontsource/ibm-plex-mono/latin-400.css";
-@import "@fontsource/ibm-plex-mono/latin-500.css";
 
 :root {
   --ink: #12131c;
